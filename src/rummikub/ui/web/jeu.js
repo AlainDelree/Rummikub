@@ -1573,9 +1573,18 @@ async function onPasser() {
 // bien que "Rapide" ne paraissait quasiment pas plus rapide que "Normale".
 // Seule la ligne "Rapide" est raccourcie ici ; les 3 autres gardent leurs
 // valeurs d'avant #251 (y compris les 200/800 ci-dessus, repris tels quels).
+// Issue #290 : la pause de fin (`finPose`) était en réalité ignorée par
+// animerPoseTuiles() (800 ms codés en dur quelle que soit la vitesse) — bug
+// corrigé, ce qui rendait "Rapide" bien plus lent que ses propres réglages ne
+// le laissaient croire. Les 4 valeurs de "Rapide" sont en plus réduites ici
+// (au moins deux fois moins d'attente qu'avant #290 sur un coup d'une ou deux
+// tuiles) et `plafondBoucle` plafonne la durée totale de la boucle tuile par
+// tuile pour qu'un coup de fin de partie (beaucoup de tuiles) ne soit plus
+// proportionnellement bien plus long — voir animerPoseTuiles().
 const VITESSES_IA = {
   "Instantanée": { reflexion: 0,    tuile: 100, premiereTuile: 200, finPose: 800 },
-  "Rapide":      { reflexion: 200,  tuile: 250, premiereTuile: 80,  finPose: 250 },
+  "Rapide":      { reflexion: 100,  tuile: 110, premiereTuile: 40,  finPose: 120,
+                    plafondBoucle: 900 },
   "Normale":     { reflexion: 800,  tuile: 700, premiereTuile: 200, finPose: 800 },
   "Lente":       { reflexion: 1500, tuile: 1200, premiereTuile: 200, finPose: 800 },
 };
@@ -1693,9 +1702,13 @@ function trouverTuilesDeplacees(ancienPlateau, nouveauPlateau) {
 // rejeu) — plutôt que les constantes 200/800 ms d'avant #251, partagées par
 // toutes les vitesses et qui empêchaient "Rapide" de paraître plus rapide
 // sur un coup d'une ou deux tuiles.
+// `plafondBoucle` (issue #290, optionnel) : durée maximale souhaitée pour la
+// boucle tuile par tuile (hors `finPause`) ; seule la vitesse "Rapide" du
+// coup IA en direct le renseigne, pour qu'un tour à beaucoup de tuiles reste
+// borné au lieu de s'allonger proportionnellement au nombre de tuiles.
 async function animerPoseTuiles(
   tuiAjoutees, tuilesDeplacees, plateauAvant, plateauApres, delaiEntreTuiles,
-  premierePause = 200, finPause = 800,
+  premierePause = 200, finPause = 800, plafondBoucle = null,
 ) {
   const etapes = [
     ...tuilesDeplacees.map(t => ({ ...t, deplacee: true })),
@@ -1707,9 +1720,26 @@ async function animerPoseTuiles(
   // Rythme : un coup à plusieurs tuiles défile trop vite pour être bien suivi
   // visuellement — on ralentit le délai entre chaque tuile dès qu'il y en a
   // plus de 3 à animer (issue #149).
-  const delaiEffectif = etapes.length > 3
+  let delaiEffectif = etapes.length > 3
     ? Math.round(delaiEntreTuiles * 1.4)
     : delaiEntreTuiles;
+
+  // Plafond de durée totale (issue #290, "Rapide" seule) : sans lui, un tour
+  // de fin de partie posant beaucoup de tuiles reste proportionnellement
+  // beaucoup plus long qu'un tour d'une ou deux tuiles, même en "Rapide".
+  // Quand la durée estimée dépasse le plafond fourni par l'appelant, le
+  // délai entre tuiles est resserré pour tenir dans ce budget, avec un
+  // plancher qui garde chaque tuile visible à l'œil.
+  if (plafondBoucle) {
+    const DELAI_MIN_VISIBLE = 40;
+    const nbIntervalles = Math.max(0, etapes.length - 1);
+    const dureeEstimee = premierePause + nbIntervalles * delaiEffectif;
+    if (nbIntervalles > 0 && dureeEstimee > plafondBoucle) {
+      delaiEffectif = Math.max(
+        DELAI_MIN_VISIBLE,
+        Math.round((plafondBoucle - premierePause) / nbIntervalles));
+    }
+  }
 
   plateauLocal = clone(plateauAvant || []).filter(c => c.length > 0);
   rafraichirPlateau();
@@ -1744,7 +1774,7 @@ async function animerPoseTuiles(
   }
 
   // Attendre la fin de la dernière animation
-  await new Promise(r => setTimeout(r, 800));
+  await new Promise(r => setTimeout(r, finPause));
 }
 
 // Efface les surbrillances dorées laissées par animerPoseTuiles.
@@ -1847,7 +1877,7 @@ async function jouerIA() {
     await animerPoseTuiles(
       tuiAjoutees, tuilesDeplacees,
       ancienPlateau, clone(etat.plateau || []), DELAI_ENTRE_TUILES,
-      vitesse.premiereTuile, vitesse.finPose);
+      vitesse.premiereTuile, vitesse.finPose, vitesse.plafondBoucle || null);
 
     // Finaliser : plateau complet + rafraîchissement normal
     plateauLocal = clone(etat.plateau || []);
