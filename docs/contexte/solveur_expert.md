@@ -539,6 +539,68 @@ exclu du calcul ; le juge indépendant et l'enchaînement complet
 (`analyser_coup`/`rediger_exemple`) sur un état jouable. Tournent sans
 dépendance externe (le juge se replie sur la recherche arborescente).
 
+## 17bis. Avancé aussi, et le motif « suite formée depuis plusieurs combinaisons » (issue #288, suite de #215)
+
+Alain a eu l'impression, en partie réelle (journal non activé, donc
+invérifiable), que l'IA modifiait plusieurs combinaisons déjà posées pour
+réussir à poser une suite (ex. 3-4-5 rouge). #215 ne couvrait qu'Expert, par
+simulation Expert contre lui-même : #288 répète la vérification pour
+**Avancé aussi** (perturbation bornée à 6, mais même solveur exact et même
+critère de simplicité #199 dès qu'il joue le coup complet), et cible
+spécifiquement ce motif plutôt que la décomposition en général.
+
+**`scripts/analyser_suites_multi_combos.py`** (script d'analyse SEUL, comme
+#215 — aucune modification du moteur/IA/solveur). Fait jouer Avancé contre
+lui-même et Expert contre lui-même (séparément), détecte à chaque pose si le
+plateau d'arrivée contient une SUITE neuve de 3 tuiles ou plus dont les
+tuiles déjà posées proviennent d'AU MOINS DEUX combinaisons différentes du
+plateau de départ (`detecter_suites_multi_combos`, suivi EXACT par
+identifiant de tuile, après relabelage des tuiles indiscernables — #207,
+`description_coup._relabeler_tuiles_indiscernables` — un piège rencontré en
+construisant ce détecteur : deux tuiles de même aspect peuvent être
+échangées par le solveur SANS rien changer à l'écran, ce qui donnait de
+faux positifs avant ce relabelage). Pour chaque occurrence, réutilise le
+juge indépendant de #215 (`verifier_simplicite_expert.juge_optimum`,
+budget généreux) pour dire si une solution posant au moins autant de
+tuiles existait en touchant moins de combinaisons. Chaque niveau s'arrête
+dès que le motif est observé dans 2 parties différentes, plafonné à 30
+parties sinon (indépendant par niveau).
+
+**Garde-fou contre le bruit de l'horloge murale** (`_reverifier_evitable`) :
+le solveur exact est un algorithme ANYTIME borné par une limite de temps
+MURALE (voir §8bis/§8ter) ; un ralentissement MOMENTANÉ de la machine pendant
+la mesure peut faire manquer, une seule fois, la preuve d'un optimum de
+simplicité qui aurait sinon été trouvé. Observé en pratique en préparant
+#288 : une campagne lancée en même temps que d'autres calculs lourds a
+trouvé 4 décompositions « évitables » sur 102 occurrences (3,9 %) ; en
+rejouant EXACTEMENT les mêmes parties sur une machine au repos, ces 4 cas ont
+disparu (0 évitable sur les mêmes occurrences) — un artefact de charge
+machine, pas un défaut reproductible du critère de #199. Une décomposition
+n'est donc comptée « évitable » dans le rapport qu'après confirmation par
+plusieurs appels INDÉPENDANTS supplémentaires au juge.
+
+**Résultat (#288, campagne au repos, graine 0, 2 parties par niveau,
+budget de production 1,5 s, juge à 5 s) :** le motif est COURANT aux deux
+niveaux (79 occurrences chez Avancé, 101 chez Expert, sur seulement 2
+parties chacun) — conforme au profil d'Expert (§16/§17, ~68 % de « gros »
+coups). **0 décomposition évitable sur les 180 occurrences, aux deux
+niveaux** : chaque fois, le coup réellement joué était déjà au minimum de
+perturbation prouvé par le juge indépendant. **L'impression d'Alain n'est
+donc pas confirmée** par cette mesure : une suite formée depuis plusieurs
+combinaisons est un coup visuellement spectaculaire, mais, dans l'échantillon
+mesuré, toujours NÉCESSAIRE pour poser autant de tuiles — aucune modification
+du moteur/IA/solveur. Voir le rapport de clôture #288 pour le détail
+(exemples, méthode, limites).
+
+### Tests
+
+`tests/test_analyser_suites_multi_combos.py` : détection d'une fusion
+réelle (2 origines) ; non-détection d'une simple extension (1 origine), d'une
+suite entièrement issue de la main (0 origine), d'un ÉCHANGE DE TUILES
+INDISCERNABLES entre deux combinaisons par ailleurs inchangées (régression
+sur le piège ci-dessus) et d'une fusion en GROUPE (motif volontairement hors
+champ, suites seulement).
+
 ## 18. Échéance commune pour tout le tour (issue #279, étude #277)
 
 `BUDGET_TEMPS_EXPERT` (1,5 s par défaut, `moteur/ia.py`) borne CHAQUE appel au
