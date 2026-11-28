@@ -58,6 +58,7 @@ def test_inventaire_connu():
     attendu = {
         "_campagne_186.py",
         "_empreinte_refactor_ia.py",
+        "analyser_suites_multi_combos.py",
         "calibrer_echelle.py",
         "calibrer_niveaux.py",
         "comparer_niveaux_ia.py",
