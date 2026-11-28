@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import stat
 import subprocess
@@ -40,7 +41,20 @@ RACINE = Path(__file__).resolve().parent.parent
 # la fermeture transitive (gir1.2-webkit2-4.1 dépend déjà de
 # libwebkit2gtk-4.1-0, gir1.2-gtk-3.0, gir1.2-soup-3.0,
 # gir1.2-javascriptcoregtk-4.1) : inutile de les lister un par un.
+#
+# Pas d'alternative plus ancienne possible (issue #289) : `gir1.2-webkit2-4.0`
+# n'existe plus du tout dans les dépôts d'Ubuntu 24.04 (noble) — seul 4.1 y
+# est proposé — et pywebview 6.2.1 (voir webview/platforms/gtk.py) ne sait
+# utiliser que WebKit2 4.1 ou 4.0, jamais la nouvelle liaison GTK4
+# `WebKit 6.0`. `gir1.2-webkit2-4.1` est donc la seule dépendance WebKit
+# possible, pas un choix arbitraire à élargir.
 DEPENDANCES_SYSTEME = ["gir1.2-webkit2-4.1"]
+
+# Nom de fichier fixe (sans numéro de version) publié EN PLUS du .deb
+# versionné sur chaque Release GitHub (issue #289), pour que l'URL « dernière
+# version » du dépôt (…/releases/latest/download/rummikub_amd64.deb) reste
+# toujours la même d'une version à l'autre.
+NOM_FICHIER_FIXE = "rummikub_amd64.deb"
 
 
 def lire_version() -> str:
@@ -60,6 +74,42 @@ def construire_pyinstaller(forcer: bool) -> None:
     subprocess.run(cmd, cwd=RACINE, check=True)  # noqa: S603  # nosec B603
     if not (dist_dir / "Rummikub").exists():
         raise SystemExit(f"[construire_deb] ERREUR : {dist_dir}/Rummikub introuvable après le build.")
+
+
+MOTIF_GLIBC = re.compile(r"GLIBC_(\d+)\.(\d+)")
+GLIBC_REPLI = (2, 14)  # version déjà requise par un exécutable Linux générique
+
+
+def determiner_glibc_min(opt_dir: Path) -> str:
+    """Trouve la plus haute version de GLIBC exigée par les bibliothèques et
+    l'exécutable du dossier onedir, en lisant leurs symboles importés avec
+    ``objdump -T`` (comme la vérification de `gir1.2-webkit2-4.1` par essai
+    réel, voir DEPENDANCES_SYSTEME ci-dessus : pas de mémoire, on mesure).
+
+    Sert à déclarer ``Depends: libc6 (>= ...)`` (issue #289) : sans cette
+    borne, le paquet s'installerait sans erreur sur un Ubuntu plus ancien que
+    24.04 et le jeu échouerait seulement au lancement (« version `GLIBC_x.y'
+    not found »), au lieu d'un refus clair d'apt à l'installation.
+    """
+    plus_haute = GLIBC_REPLI
+    candidats = [c for c in opt_dir.rglob("*") if c.is_file() and not c.is_symlink()
+                 and (".so" in c.suffixes or c.name == "Rummikub")]
+    try:
+        for chemin in candidats:
+            # chemin vient du dossier onedir qu'on vient soi-même de
+            # construire (aucune saisie utilisateur) ; "objdump" sans chemin
+            # complet est la pratique standard, comme "dpkg-deb" plus bas
+            resultat = subprocess.run(["objdump", "-T", str(chemin)],  # noqa: S603,S607  # nosec B603,B607
+                                       capture_output=True, text=True, check=False)
+            for correspondance in MOTIF_GLIBC.finditer(resultat.stdout):
+                version = (int(correspondance.group(1)), int(correspondance.group(2)))
+                plus_haute = max(plus_haute, version)
+    except FileNotFoundError:
+        print("[construire_deb] ATTENTION : objdump introuvable (paquet "
+              "binutils), dépendance libc6 non vérifiée pour cette "
+              f"construction : repli sur {plus_haute[0]}.{plus_haute[1]} "
+              "(peut-être trop permissif).")
+    return f"{plus_haute[0]}.{plus_haute[1]}"
 
 
 def assembler_arborescence(staging: Path, version: str) -> None:
@@ -99,7 +149,10 @@ def assembler_arborescence(staging: Path, version: str) -> None:
         cible.mkdir(parents=True)
         shutil.copy2(dossier_taille / "rummikub.png", cible / "rummikub.png")
 
-    ecrire_control(staging, version)
+    glibc_min = determiner_glibc_min(opt_dir)
+    print(f"[construire_deb] GLIBC minimale détectée dans le binaire gelé : {glibc_min} "
+          "(déclarée en Depends: libc6, pour qu'apt refuse proprement sur un Ubuntu trop ancien).")
+    ecrire_control(staging, version, glibc_min)
     ecrire_scripts_maintainer(staging)
 
 
@@ -111,10 +164,15 @@ def taille_installee_ko(staging: Path) -> int:
     return max(1, total // 1024)
 
 
-def ecrire_control(staging: Path, version: str) -> None:
+def ecrire_control(staging: Path, version: str, glibc_min: str) -> None:
     debian_dir = staging / "DEBIAN"
     debian_dir.mkdir(parents=True)
     taille_ko = taille_installee_ko(staging)
+    # libc6 (>= glibc_min) : fait refuser l'installation par apt, avec un
+    # message explicite, sur un Ubuntu antérieur à 24.04 (glibc trop
+    # ancienne pour le binaire gelé) plutôt que de la laisser réussir et
+    # échouer seulement au lancement — voir determiner_glibc_min() ci-dessus.
+    dependances = [*DEPENDANCES_SYSTEME, f"libc6 (>= {glibc_min})"]
     control = f"""\
 Package: rummikub
 Version: {version}
@@ -123,12 +181,13 @@ Priority: optional
 Architecture: amd64
 Maintainer: Alain Delree <rummikub@localhost>
 Installed-Size: {taille_ko}
-Depends: {", ".join(DEPENDANCES_SYSTEME)}
+Depends: {", ".join(dependances)}
 Homepage: https://github.com/AlainDelree/Rummikub
 Description: Rummikub à jouer seul contre l'ordinateur
  Jeu de Rummikub avec cinq niveaux d'intelligence artificielle, interface
  graphique native (pywebview + WebKitGTK). Les parties et réglages sont
  sauvegardés dans le dossier personnel de l'utilisateur.
+ Nécessite Ubuntu 24.04 LTS ou plus récent.
 """
     (debian_dir / "control").write_text(control, "utf-8")
 
@@ -188,6 +247,14 @@ def main() -> int:
 
     taille_mo = sortie.stat().st_size / (1024 * 1024)
     print(f"[construire_deb] Terminé : {sortie} ({taille_mo:.1f} Mo)")
+
+    # Copie à nom fixe (issue #289) : à publier EN PLUS de `sortie` sur la
+    # Release GitHub, pour que l'URL « dernière version » du dépôt
+    # (…/releases/latest/download/rummikub_amd64.deb) reste toujours valable.
+    copie_fixe = RACINE / "dist" / NOM_FICHIER_FIXE
+    shutil.copy2(sortie, copie_fixe)
+    print(f"[construire_deb] Copie à nom fixe : {copie_fixe} (à publier EN PLUS du fichier "
+          "versionné ci-dessus sur la Release GitHub).")
     return 0
 
 
