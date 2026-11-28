@@ -11,6 +11,9 @@
     <!-- Numéro de la manche en cours, affiché seulement si le match en
          compte plusieurs (issue #203). -->
     <span id="indicateur-manche" hidden></span>
+    <!-- Aide intégrée (issue #293) : ouvre l'overlay #overlay-aide, contenu
+         construit par commun.js (partagé avec accueil.html). -->
+    <button id="btn-aide" title="Aide">?</button>
   </div>
 
   <!-- Corps : 2 colonnes -->
@@ -217,6 +220,19 @@
       <button type="button" id="btn-pas-a-pas-quitter" class="btn-secondaire btn-pas-a-pas-quitter">
         Quitter le pas à pas
       </button>
+    </div>
+  </div>
+
+  <!-- Aide intégrée (issue #293) : accessible via le bouton « ? » de la
+       barre du haut. Contenu construit dynamiquement par commun.js
+       (construireContenuAide), partagé avec accueil.html, pour rester
+       identique sur les deux écrans et éviter toute duplication. -->
+  <div id="overlay-aide" class="overlay-cache">
+    <div class="carte carte-aide">
+      <button type="button" id="btn-fermer-aide" class="btn-fermer-aide"
+              aria-label="Fermer l'aide" title="Fermer">×</button>
+      <h2>Aide</h2>
+      <div id="contenu-aide"></div>
     </div>
   </div>
 

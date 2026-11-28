@@ -163,3 +163,130 @@ function avatarStablePourPrenom(prenom) {
   const base = _avatarsPourPrenom(prenom);
   return base[_hashChaine(String(prenom || "")) % base.length];
 }
+
+/* ------------------------------------------------------------ aide intégrée (#293)
+ * Accessible depuis l'accueil et l'écran de jeu via le bouton « ? » (même
+ * contenu, partagé ici pour rester identique sur les deux écrans). Décrit ce
+ * que fait réellement l'interface actuelle (vérifié dans jeu.js/jeu.html) —
+ * à corriger si ce comportement change. Volontairement limité aux gestes
+ * qu'un nouveau joueur risque de ne pas deviner ; les notions déjà
+ * expliquées à l'écran (ex. la légende des pourtours de couleur, sous le sac
+ * de pioche) ne sont pas dupliquées ici.
+ */
+const RUBRIQUES_AIDE = [
+  {
+    titre: "La zone de pose",
+    html: `<p>Avant d'envoyer des tuiles sur le tapis, vous pouvez les
+      disposer dans l'une des deux rangées de la « Zone de pose », juste
+      au-dessus du tapis : un brouillon personnel, qui ne compte pas encore
+      pour votre tour. Vous pouvez y trier une rangée (↕), la vider (✕), ou
+      cliquer « ⬆ Placer » pour l'envoyer sur le tapis — cela reste encore
+      modifiable jusqu'à ce que vous cliquiez sur « Jouer ».</p>
+      <div class="aide-schema">
+        <div class="aide-schema-case">Chevalet<br><small>vos tuiles</small></div>
+        <div class="aide-schema-fleche">→<br><small>clic</small></div>
+        <div class="aide-schema-case">Zone de pose<br><small>brouillon</small></div>
+        <div class="aide-schema-fleche">→<br><small>⬆ Placer</small></div>
+        <div class="aide-schema-case aide-schema-case-tapis">Tapis</div>
+      </div>`,
+  },
+  {
+    titre: "Poser une tuile directement sur le tapis",
+    html: `<p>La zone de pose n'est pas obligatoire : une fois une tuile du
+      chevalet sélectionnée (clic), cliquez directement sur le tapis pour la
+      poser au début ou à la fin d'une combinaison existante, ou entre deux
+      de ses tuiles. Une tuile déjà posée sur le tapis peut aussi être
+      reprise d'un clic et déplacée ailleurs sur le tapis pendant votre
+      tour — « ✕ Annuler » remet tout en place si besoin.</p>
+      <div class="aide-schema">
+        <div class="aide-schema-case">Chevalet<br><small>clic : sélection</small></div>
+        <div class="aide-schema-fleche">⇢<br><small>clic sur le tapis</small></div>
+        <div class="aide-schema-case aide-schema-case-tapis">Tapis<br><small>directement</small></div>
+      </div>`,
+  },
+  {
+    titre: "Trier ses tuiles",
+    html: `<p>Le bouton « Trier », sous le chevalet, range toutes vos tuiles
+      par couleur puis par valeur (les jokers en dernier). La case « Tri
+      automatique » fait la même chose à chaque tuile piochée ou reprise en
+      main. Dans la zone de pose, le petit bouton ↕ à côté de chaque rangée
+      trie seulement cette rangée par valeur croissante — pratique pour
+      construire une suite.</p>`,
+  },
+  {
+    titre: "Annuler un tour",
+    html: `<p>Tant que vous n'avez pas cliqué sur « ✓ Jouer », rien n'est
+      définitif : chaque tuile posée ce tour (zone de pose ou tapis) peut
+      être reprise d'un clic. Le bouton « ✕ Annuler » remet tout le tour à
+      zéro en une fois : vos tuiles reviennent au chevalet et le tapis
+      retrouve exactement son état du début du tour.</p>`,
+  },
+  {
+    titre: "Récupérer un joker",
+    html: `<p>Un joker posé sur le tapis peut parfois être échangé contre la
+      vraie tuile qu'il représente : sélectionnez cette tuile dans votre
+      chevalet, le joker compatible se met alors en surbrillance sur le
+      tapis — cliquez dessus pour l'en retirer. Le joker libéré rejoint
+      votre zone de pose : il vous appartient pour le reste du tour et doit
+      être replacé ailleurs avant de jouer.</p>`,
+  },
+  {
+    titre: "Revoir le coup de l'ordinateur",
+    html: `<p>Après le tour d'un adversaire, le bouton « ▶ Dernier coup joué
+      par... » rejoue son coup en animation. Pour un coup important, un
+      bouton « 📋 Pas à pas » apparaît en plus : il permet d'avancer étape
+      par étape, ou de comparer le tapis avant/après, à votre rythme et sans
+      toucher à votre partie en cours. Les boutons Lente/Moyenne/Rapide sous
+      ⏱ règlent uniquement la vitesse de ce rejeu à la demande — à ne pas
+      confondre avec « Vitesse de l'ordinateur » dans les réglages de
+      l'accueil, qui règle la vitesse à laquelle l'ordinateur joue
+      réellement son tour.</p>`,
+  },
+];
+
+// Construit le contenu de l'aide une seule fois (idempotent : un deuxième
+// appel, sur l'autre écran ou à une ouverture suivante, ne duplique rien).
+function construireContenuAide() {
+  const cont = document.getElementById("contenu-aide");
+  if (!cont || cont.childElementCount > 0) return;
+  RUBRIQUES_AIDE.forEach((r) => {
+    const sec = document.createElement("section");
+    sec.className = "aide-rubrique";
+    const h3 = document.createElement("h3");
+    h3.textContent = r.titre;
+    sec.appendChild(h3);
+    const corps = document.createElement("div");
+    corps.innerHTML = r.html; // contenu statique, pas de donnée utilisateur
+    sec.appendChild(corps);
+    cont.appendChild(sec);
+  });
+}
+
+function ouvrirAide() {
+  construireContenuAide();
+  const ov = document.getElementById("overlay-aide");
+  if (ov) ov.className = "overlay-visible";
+}
+
+function fermerAide() {
+  const ov = document.getElementById("overlay-aide");
+  if (ov) ov.className = "overlay-cache";
+}
+
+// Brancher les événements de l'aide : à appeler depuis brancherEvenements()
+// de chaque écran (jeu.js / accueil.js). Ne modifie jamais l'état de la
+// partie : l'aide est une simple lecture, sans appel à pywebview.api.
+function brancherAide() {
+  const btnOuvrir = document.getElementById("btn-aide");
+  const btnFermer = document.getElementById("btn-fermer-aide");
+  const ov = document.getElementById("overlay-aide");
+  if (btnOuvrir) btnOuvrir.addEventListener("click", ouvrirAide);
+  if (btnFermer) btnFermer.addEventListener("click", fermerAide);
+  if (ov) {
+    // Clic sur le fond sombre (hors de la carte) : ferme aussi l'aide.
+    ov.addEventListener("click", (e) => { if (e.target === ov) fermerAide(); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && ov && ov.className === "overlay-visible") fermerAide();
+  });
+}

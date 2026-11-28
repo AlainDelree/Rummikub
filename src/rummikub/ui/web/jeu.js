@@ -2552,6 +2552,7 @@ function trierRangee(index) {
 
 // ------------------------------------------------------------ événements
 function brancherEvenements() {
+  brancherAide(); // commun.js (issue #293)
   document.getElementById("btn-retour").addEventListener("click", onRetourAccueil);
   document.getElementById("btn-trier").addEventListener("click", trierChevalet);
   document.getElementById("chk-tri-auto").addEventListener("change", (e) => {

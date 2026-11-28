@@ -353,6 +353,7 @@ async function lancerPartie() {
 
 // ---------------------------------------------------------------- événements
 function brancherEvenements() {
+  brancherAide(); // commun.js (issue #293)
   document.getElementById("btn-reglages").addEventListener("click", afficherReglages);
   document.getElementById("btn-fermer-rgl").addEventListener("click", fermerReglages);
   document.querySelectorAll(".btn-ajout-niveau").forEach((b) => {

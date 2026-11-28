@@ -6,6 +6,10 @@
 </head>
 <body>
   <div class="carte" id="carte-principale">
+    <!-- Aide intégrée (issue #293) : mêmes rubriques qu'en jeu (contenu
+         partagé via commun.js), utile pour se familiariser avant de lancer
+         une partie. -->
+    <button id="btn-aide" title="Aide">?</button>
     <button id="btn-reglages" title="Réglages">⚙</button>
 
     <div id="titre-container" class="titre-tuiles"></div>
@@ -92,6 +96,16 @@
         </div>
       </div>
       <button id="btn-fermer-rgl" class="btn-primaire" style="margin-top:16px">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Aide intégrée (issue #293), identique à celle de l'écran de jeu. -->
+  <div id="overlay-aide" class="overlay-cache">
+    <div class="carte carte-aide">
+      <button type="button" id="btn-fermer-aide" class="btn-fermer-aide"
+              aria-label="Fermer l'aide" title="Fermer">×</button>
+      <h2>Aide</h2>
+      <div id="contenu-aide"></div>
     </div>
   </div>
 
