@@ -25,26 +25,43 @@ dernière version depuis la page
 [Releases](https://github.com/AlainDelree/Rummikub/releases) du dépôt, puis
 de l'exécuter.
 
-**Sous Ubuntu (et dérivés, dernière LTS recommandée)**, installer le paquet
-`.deb` :
+**Sous Ubuntu 24.04 LTS ou plus récent**, deux façons d'installer, au choix :
 
-```
-sudo apt install ./rummikub_<version>_amd64.deb
-```
+- **Une seule commande**, dans un terminal (télécharge la dernière version
+  et l'installe, dépendances comprises) :
 
-(ou double-cliquer sur le fichier `.deb` pour l'ouvrir dans le centre de
-logiciels d'Ubuntu et cliquer sur « Installer », mot de passe demandé au
-besoin). Une icône **Rummikub** apparaît ensuite dans le menu des
-applications ; un clic suffit pour lancer le jeu, sans terminal. apt
-installe automatiquement les quelques bibliothèques système nécessaires
-(moteur web WebKitGTK). Voir `docs/contexte/paquet_linux.md` pour le détail
-des dépendances et `scripts/construire_deb.py` pour reconstruire le paquet
-soi-même (`python3 scripts/construire_deb.py`, produit
-`dist/rummikub_<version>_amd64.deb`).
+  ```
+  curl -fL -o rummikub_amd64.deb https://github.com/AlainDelree/Rummikub/releases/latest/download/rummikub_amd64.deb && sudo apt install -y ./rummikub_amd64.deb
+  ```
+
+- **Double-clic** : télécharger le fichier `.deb` depuis la page
+  [Releases](https://github.com/AlainDelree/Rummikub/releases), puis
+  double-cliquer sur le fichier téléchargé pour l'ouvrir dans le centre de
+  logiciels d'Ubuntu et cliquer sur « Installer » (mot de passe demandé au
+  besoin).
+
+Dans les deux cas, apt installe automatiquement les quelques bibliothèques
+système nécessaires (moteur web WebKitGTK) : rien d'autre à faire. Une icône
+**Rummikub** apparaît ensuite dans le menu des applications ; un clic suffit
+pour lancer le jeu, sans terminal.
+
+**Mettre à jour** : relancer la même commande ci-dessus (ou re-télécharger
+et réinstaller le `.deb`). Les parties et réglages du joueur ne sont jamais
+touchés.
 
 **Désinstaller** : `sudo apt remove rummikub` retire le jeu et son lanceur ;
 les parties et réglages du joueur, dans son dossier personnel (voir
 « Données personnelles » ci-dessous), ne sont jamais supprimés.
+
+**Ubuntu plus ancien qu'24.04** : l'installation est refusée proprement par
+apt (message clair sur la bibliothèque système manquante), plutôt que
+d'échouer au lancement du jeu — voir `docs/contexte/paquet_linux.md`.
+
+Voir `docs/contexte/paquet_linux.md` pour le détail des dépendances et
+`scripts/construire_deb.py` pour reconstruire le paquet soi-même
+(`python3 scripts/construire_deb.py`, produit `dist/rummikub_<version>_amd64.deb`
+ET une copie à nom fixe `dist/rummikub_amd64.deb`, cette dernière à publier en
+plus sur chaque Release).
 
 **Depuis les sources** (Windows ou Linux), avec Python 3.12 installé :
 

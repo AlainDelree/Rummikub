@@ -70,6 +70,24 @@ sont déjà embarqués par PyInstaller — confirmé par la même exécution ré
 (pas d'erreur d'import malgré l'absence du module `gi` du dépôt dans le
 `sys.path` d'un exécutable gelé).
 
+**Pas d'alternative WebKit possible (issue #289)** : `gir1.2-webkit2-4.0`
+n'existe plus du tout dans les dépôts d'Ubuntu 24.04 (`apt-cache policy`
+: aucun candidat), et pywebview 6.2.1 (`webview/platforms/gtk.py`) ne sait
+utiliser que `WebKit2` 4.1 ou 4.0 — jamais la nouvelle liaison GTK4
+`WebKit` 6.0. `gir1.2-webkit2-4.1` reste donc la seule dépendance WebKit
+possible, pas un choix à élargir.
+
+**Version minimale d'Ubuntu = 24.04 LTS, déclarée via `libc6` (issue #289)** :
+le binaire gelé (construit sur 24.04.5) exige `GLIBC_2.38` au plus haut
+(repéré par `objdump -T` sur tous les `.so`/l'exécutable du dossier onedir —
+`libpython3.12.so.1.0`, `libstdc++.so.6`, `_cffi_backend.so`, etc.), une
+version absente d'Ubuntu 22.04 (glibc 2.35). `scripts/construire_deb.py`
+mesure cette version à chaque build (`determiner_glibc_min`) et déclare
+`Depends: libc6 (>= 2.38)` dans le contrôle : apt refuse alors proprement
+l'installation sur un Ubuntu trop ancien (message explicite sur la version
+de `libc6`), au lieu d'un échec silencieux au lancement du jeu
+(`version 'GLIBC_2.38' not found`).
+
 **Limite connue** : pas de conteneur/VM Ubuntu 24.04 strictement vierge
 disponible dans cet environnement (ni `docker`, ni `podman`, ni `lintian`,
 ni `xvfb-run`) — la machine de test a déjà `gir1.2-webkit2-4.1` et ses
@@ -100,6 +118,25 @@ lanceur et les icônes. Les données utilisateur (`~/.local/share/rummikub`)
 ne sont jamais touchées : elles sont hors de l'arborescence du paquet, dpkg
 ne les connaît pas.
 
+## Nom de fichier fixe et commande d'installation (issue #289)
+
+`scripts/construire_deb.py` produit désormais, en plus de
+`dist/rummikub_<version>_amd64.deb`, une copie à nom fixe
+`dist/rummikub_amd64.deb` (octet pour octet identique, juste renommée).
+Les deux sont à publier ensemble sur chaque Release GitHub : le second donne
+une URL « dernière version » stable
+(`…/releases/latest/download/rummikub_amd64.deb`), utilisée par la commande
+unique d'installation/mise à jour documentée dans le `README.md` (section
+« Jouer ») :
+
+```
+curl -fL -o rummikub_amd64.deb https://github.com/AlainDelree/Rummikub/releases/latest/download/rummikub_amd64.deb && sudo apt install -y ./rummikub_amd64.deb
+```
+
+Relancée, cette même commande met à jour (nouvelle version installée
+par-dessus l'ancienne, données utilisateur hors de l'arborescence du
+paquet, jamais touchées).
+
 ## Limites connues / non vérifié
 
 - Pas de lancement avec une vraie fenêtre (serveur graphique) dans cet
@@ -107,6 +144,17 @@ ne les connaît pas.
   être vérifiée (voir ci-dessus).
 - Pas d'installation réelle via `sudo apt install ./rummikub_*.deb` ni de
   double-clic dans le centre de logiciels d'Ubuntu (à faire par Alain sur
-  une machine graphique).
+  une machine graphique) — métadonnées du contrôle (description,
+  mainteneur, section `games`, architecture `amd64`, dépendances) vérifiées
+  statiquement (`dpkg-deb --info/--contents`), pas leur résolution réelle
+  par le centre de logiciels.
+- La commande unique d'installation/mise à jour (`curl` + `apt install`)
+  n'a pas pu être testée de bout en bout ici : aucune Release n'embarque
+  encore `rummikub_amd64.deb` (CCL ne publie pas la Release, voir
+  CONTEXTE.md) — seul le fichier produit en local a été vérifié.
+- `Depends: libc6 (>= 2.38)` fait refuser l'installation par apt sur un
+  Ubuntu antérieur à 24.04 : vérifié par lecture de version (`dpkg
+  --compare-versions`), pas par une installation réelle échouée sur un
+  Ubuntu 22.04.
 - `lintian` indisponible dans cet environnement : seules les vérifications
   `dpkg-deb --info/--contents` et `desktop-file-validate` ont pu tourner.
