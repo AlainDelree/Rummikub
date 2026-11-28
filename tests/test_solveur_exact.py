@@ -28,6 +28,7 @@ if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
 import solveur_exact
+
 from rummikub.moteur.tuiles import Tuile
 from rummikub.moteur.validation import valider_combinaison
 

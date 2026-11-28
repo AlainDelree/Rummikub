@@ -20,6 +20,7 @@ if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
 import tournoi_niveaux as M
+
 from rummikub.moteur import niveaux as _niveaux
 
 _MAX_TOURS_RAPIDE = 300

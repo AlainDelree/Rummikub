@@ -69,19 +69,25 @@ for _p in (SRC, SCRIPTS):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from rummikub.config import NIVEAUX
-from rummikub.moteur.description_coup import mesurer_coup_ia
-from rummikub.moteur.ia import jouer_ia
-from rummikub.moteur.partie import (
-    annuler_tour, backup_debut_tour, creer_partie, jouer_tour, passer_tour,
-    piocher,
+from _verif_solveur_exact import (
+    entete_dependances,
+    exiger_solveur_exact_ou_quitter,
 )
-from rummikub.moteur import solveur_exact
 
 # Réutilisation des helpers de formatage/CI (#213).
 from comparer_niveaux_ia import intervalle_confiance_95, moyenne
-from _verif_solveur_exact import (
-    entete_dependances, exiger_solveur_exact_ou_quitter,
+
+from rummikub.config import NIVEAUX
+from rummikub.moteur import solveur_exact
+from rummikub.moteur.description_coup import mesurer_coup_ia
+from rummikub.moteur.ia import jouer_ia
+from rummikub.moteur.partie import (
+    annuler_tour,
+    backup_debut_tour,
+    creer_partie,
+    jouer_tour,
+    passer_tour,
+    piocher,
 )
 
 logger = logging.getLogger("profil_joueur")
@@ -283,13 +289,16 @@ def profiler_humain(dossier: Path, nom_joueur: str | None,
     (dossier absent/vide ou joueur absent) — l'appelant affiche alors le
     message de dégradation."""
     from rummikub.persistance.bilan import (
-        calculer_bilan, charger_toutes_parties,
+        calculer_bilan,
+        charger_journal,
+        charger_toutes_parties,
+        lister_journaux,
     )
     from rummikub.persistance.coups_rates import (
-        analyser_decision_complete, extraire_decisions_joueur,
+        analyser_decision_complete,
+        extraire_decisions_joueur,
     )
     from rummikub.persistance.parties_liees import fusionner_journaux
-    from rummikub.persistance.bilan import charger_journal, lister_journaux
 
     if not dossier.is_dir():
         return None

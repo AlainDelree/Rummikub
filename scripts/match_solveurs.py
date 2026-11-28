@@ -87,18 +87,22 @@ for p in (SRC, SCRIPTS):
     if p.is_dir() and str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+import solveur_exact as solveur_biblio  # (scripts/solveur_exact.py)
+from _verif_solveur_exact import (
+    entete_dependances,
+    exiger_solveur_exact_ou_quitter,
+)
+
+from rummikub.moteur import solveur_exact as solveur_maison
+from rummikub.moteur.ia import jouer_niveau_expert
 from rummikub.moteur.partie import (
-    annuler_tour, backup_debut_tour, creer_partie, jouer_tour, passer_tour,
+    annuler_tour,
+    backup_debut_tour,
+    creer_partie,
+    jouer_tour,
+    passer_tour,
     piocher,
 )
-from rummikub.moteur.ia import jouer_niveau_expert
-from rummikub.moteur import solveur_exact as solveur_maison
-from _verif_solveur_exact import (
-    entete_dependances, exiger_solveur_exact_ou_quitter,
-)
-
-import solveur_exact as solveur_biblio  # (scripts/solveur_exact.py)
-
 
 NB_TUILES_TOTAL = 106
 NOM_NOTRE = "notre"

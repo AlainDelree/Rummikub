@@ -94,7 +94,7 @@ def test_autotest_highspy_absent(monkeypatch, capsys):
 @besoin_exact
 def test_autotest_ressources_manquantes(monkeypatch, capsys, tmp_path):
     """Dossier des ressources web absent -> code 1 et cause affichée."""
-    import rummikub.config as config
+    from rummikub import config
     monkeypatch.setattr(config, "RACINE_WEB", tmp_path / "web_absent")
     code = autotest.executer_autotest(argv=[])
     sortie = capsys.readouterr().out

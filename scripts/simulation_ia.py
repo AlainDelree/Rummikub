@@ -50,6 +50,11 @@ for _p in (SRC, SCRIPTS):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from _verif_solveur_exact import (
+    entete_dependances,
+    exiger_solveur_exact_ou_quitter,
+)
+
 from rummikub.config import NIVEAUX
 from rummikub.moteur.ia import jouer_ia
 from rummikub.moteur.partie import (
@@ -60,9 +65,6 @@ from rummikub.moteur.partie import (
     nouvelle_manche,
     passer_tour,
     piocher,
-)
-from _verif_solveur_exact import (
-    entete_dependances, exiger_solveur_exact_ou_quitter,
 )
 
 logger = logging.getLogger("simulation_ia")

@@ -84,16 +84,17 @@ for _p in (SRC, SCRIPTS):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from rummikub.config import NIVEAUX
-from rummikub.moteur import ia as _ia
-from rummikub.moteur import niveaux as _niveaux
-
-from comparer_niveaux_ia import comparer, intervalle_confiance_95, moyenne
 from _limite_temps_ferme import (
-    CODE_LIMITE_TEMPS, CODE_TERMINE, lancer_avec_limite_ferme,
+    CODE_LIMITE_TEMPS,
+    CODE_TERMINE,
+    lancer_avec_limite_ferme,
 )
 from _rapport_duels import entete_machine
 from _verif_solveur_exact import exiger_solveur_exact_ou_quitter
+from comparer_niveaux_ia import comparer, intervalle_confiance_95, moyenne
+
+from rummikub.config import NIVEAUX
+from rummikub.moteur import niveaux as _niveaux
 
 logger = logging.getLogger("calibrer_echelle")
 
@@ -684,8 +685,8 @@ def generer_rapport(dossier: Path, taches: list[Tache], donnes_visees: int, seed
         lignes.append(f"    {niveau:<16s} perturbation={p:<4s} "
                       f"oubli={bridage.taux_oubli:.2f}")
     lignes.append("")
-    lignes.append(("RÉSULTATS DU BALAYAGE (classés par proximité de la cible) :"
-                   if mode == "balayage" else "RÉSULTATS PAR PAIRE :"))
+    lignes.append("RÉSULTATS DU BALAYAGE (classés par proximité de la cible) :"
+                   if mode == "balayage" else "RÉSULTATS PAR PAIRE :")
 
     resultats = []
     for t in taches:

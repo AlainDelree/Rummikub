@@ -16,7 +16,7 @@ pas fixe à CHAQUE lecture, comme ``_HorlogeDeterministe`` de
 ``moteur.solveur``/``moteur.solveur_exact`` (chacun garde son propre nom de
 module ``time``, non affecté)."""
 
-import rummikub.moteur.ia as ia
+from rummikub.moteur import ia
 from rummikub.moteur.ia import (
     BUDGET_TEMPS_EXPERT,
     FACTEUR_PLAFOND_TOUR,

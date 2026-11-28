@@ -19,17 +19,16 @@ _SCRIPTS = _RACINE / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-from rummikub.moteur import solveur_exact as se
-
 import _verif_solveur_exact as V
-import comparer_niveaux_ia as M
-import simulation_ia as M_simulation
-import profil_joueur as M_profil
 import calibrer_niveaux as M_calibrer
-import verifier_simplicite_expert as M_simplicite
+import comparer_niveaux_ia as M
 import generer_corpus_positions_222 as M_corpus
 import match_solveurs as M_match
+import profil_joueur as M_profil
+import simulation_ia as M_simulation
+import verifier_simplicite_expert as M_simplicite
 
+from rummikub.moteur import solveur_exact as se
 
 # --------------------------------------------------------------------------- #
 # Garde-fou lui-même (``_verif_solveur_exact.py``)

@@ -70,7 +70,7 @@ def test_des_signes(k: int, n: int) -> float | None:
     if n == 0:
         return None
     k = min(k, n - k)
-    p_une_queue = sum(comb(n, i) for i in range(0, k + 1)) / (2 ** n)
+    p_une_queue = sum(comb(n, i) for i in range(k + 1)) / (2 ** n)
     return min(1.0, 2 * p_une_queue)
 
 

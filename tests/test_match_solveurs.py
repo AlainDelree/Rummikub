@@ -27,10 +27,10 @@ if str(_SCRIPTS) not in sys.path:
 
 import match_solveurs as M
 import solveur_exact as solveur_biblio
+
 from rummikub.moteur.partie import creer_partie
 from rummikub.moteur.tuiles import Tuile
 from rummikub.moteur.validation import valider_combinaison
-
 
 # --------------------------------------------------------------------------- #
 # Garde-fou : la bibliothèque est bien marquée disponible/absente proprement.

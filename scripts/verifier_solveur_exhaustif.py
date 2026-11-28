@@ -32,9 +32,10 @@ if _SRC.is_dir() and str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from rummikub.moteur.partie import _plateau_vers_dict
-from rummikub.moteur.solveur import resoudre_coup, BudgetDepasse
+from rummikub.moteur.solveur import BudgetDepasse, resoudre_coup
 from rummikub.moteur.verif_solveur import (
-    generer_position_aleatoire, max_tuiles_posables_exhaustif,
+    generer_position_aleatoire,
+    max_tuiles_posables_exhaustif,
 )
 
 

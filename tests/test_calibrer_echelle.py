@@ -15,6 +15,7 @@ if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
 import calibrer_echelle as M
+
 from rummikub.moteur import niveaux as _niveaux
 
 _BUDGET_RAPIDE = 0.02
@@ -403,14 +404,13 @@ def _comparer_factice_pour(appels: list):
         chemin = kwargs["export_resultats"]
         with open(chemin, kwargs.get("mode_fichier", "w"),
                  encoding="utf-8") as f:
-            for ordre, (score_a, score_b) in ((["A", "B"], (5, -5)),
-                                              (["B", "A"], (-5, 5))):
-                f.write(json.dumps({
+            f.writelines(json.dumps({
                     "donne": donne_num, "ordre": ordre, "niveau_a": niveau_a,
                     "niveau_b": niveau_b, "vainqueur_camp": "A",
                     "arretee_garde_fou": False,
                     "score_a": score_a, "score_b": score_b,
-                }, ensure_ascii=False) + "\n")
+                }, ensure_ascii=False) + "\n" for ordre, (score_a, score_b) in ((["A", "B"], (5, -5)),
+                                              (["B", "A"], (-5, 5))))
         return {"fins": {"chevalet_vide": 2, "manche_bloquee": 0,
                          "garde_fou": 0, "pioche_vide_test": 0},
                "tours_decidees": [10 + donne_num, 12 + donne_num],

@@ -14,8 +14,9 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 sys.path.insert(0, str(RACINE / "scripts"))
 
-from rummikub.moteur import ia as ia_mod
 from _verif_solveur_exact import exiger_solveur_exact_ou_quitter
+
+from rummikub.moteur import ia as ia_mod
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--donnes", type=int, default=60)

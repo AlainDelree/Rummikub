@@ -15,9 +15,12 @@ import pytest
 
 playwright_sync = pytest.importorskip("playwright.sync_api")
 
-from rummikub.moteur.tuiles import Tuile
 from rummikub.moteur.description_coup import (
-    decrire_coup_ia, etapes_coup_ia, mesurer_coup_ia)
+    decrire_coup_ia,
+    etapes_coup_ia,
+    mesurer_coup_ia,
+)
+from rummikub.moteur.tuiles import Tuile
 
 WEB_DIR = Path(__file__).resolve().parents[1] / "src" / "rummikub" / "ui" / "web"
 _DONNEES = Path(__file__).resolve().parent / "donnees"

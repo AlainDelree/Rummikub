@@ -81,13 +81,14 @@ for _p in (SRC, SCRIPTS):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from rummikub.config import NIVEAUX
-from rummikub.moteur.ia import jouer_niveau_bride, jokers_rendus_libres_par_coup
-from rummikub.moteur import evaluation_main
-from rummikub.moteur import solveur_exact
 from _verif_solveur_exact import (
-    entete_dependances, exiger_solveur_exact_ou_quitter,
+    entete_dependances,
+    exiger_solveur_exact_ou_quitter,
 )
+
+from rummikub.config import NIVEAUX
+from rummikub.moteur import evaluation_main, solveur_exact
+from rummikub.moteur.ia import jokers_rendus_libres_par_coup, jouer_niveau_bride
 from rummikub.moteur.partie import (
     annuler_tour,
     backup_debut_tour,

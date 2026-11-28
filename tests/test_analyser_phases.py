@@ -13,7 +13,6 @@ if str(_SCRIPTS) not in sys.path:
 
 import analyser_phases as AP
 
-
 # --------------------------------------------------------------------------- #
 # Définition des phases — cas aux bornes (point 3 de l'issue)
 # --------------------------------------------------------------------------- #
@@ -199,8 +198,7 @@ def test_charger_trace_fichier_fabrique(tmp_path):
     chemin = tmp_path / "trace.jsonl"
     lignes = _manche_fabriquee()
     with open(chemin, "w", encoding="utf-8") as f:
-        for l in lignes:
-            f.write(json.dumps(l, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(l, ensure_ascii=False) + "\n" for l in lignes)
     relues = AP.charger_trace(chemin)
     assert relues == lignes
 
@@ -290,8 +288,7 @@ def test_afficher_comparaison_ne_plante_pas(capsys):
 def test_cli_par_niveau_et_comparer(tmp_path, capsys):
     chemin = tmp_path / "trace.jsonl"
     with open(chemin, "w", encoding="utf-8") as f:
-        for l in _manche_fabriquee():
-            f.write(json.dumps(l, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(l, ensure_ascii=False) + "\n" for l in _manche_fabriquee())
     code = AP.main(["analyser_phases.py", str(chemin), "--par-niveau",
                     "--comparer", str(chemin)])
     assert code == 0

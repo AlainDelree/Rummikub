@@ -50,7 +50,8 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import solveur_exact
-from rummikub.moteur.solveur import resoudre_coup, BudgetDepasse
+
+from rummikub.moteur.solveur import BudgetDepasse, resoudre_coup
 
 
 def _dossier_donnees_test() -> Path:
@@ -130,7 +131,7 @@ def comparer_cas(budget_production: float, budget_genereux: float,
         if ecart > 0:
             marque = f"  <- rate {ecart} à {budget_production}s"
         caveat = "" if res.mise_faite else "  [mode INITIAL, cf. caveat]"
-        print(f"{chemin.name:46s} {str(attendu_min if attendu_min is not None else '—'):>4} "
+        print(f"{chemin.name:46s} {attendu_min if attendu_min is not None else '—'!s:>4} "
               f"{res.nb_tuiles:>6} {_fmt_nb(n_prod):>6} {_fmt_nb(n_gen):>5} "
               f"{ecart:>+6} {res.duree * 1000:>9.1f} ms{marque}{caveat}", file=flux)
 
@@ -163,8 +164,8 @@ def comparer_cas(budget_production: float, budget_genereux: float,
 def comparer_journaux(chemins: list, budget_production: float,
                       budget_genereux: float, flux=sys.stdout) -> int:
     from rummikub.persistance.bilan import charger_journal
-    from rummikub.persistance.parties_liees import fusionner_journaux
     from rummikub.persistance.coups_rates import extraire_decisions_ia_toutes
+    from rummikub.persistance.parties_liees import fusionner_journaux
 
     journaux = []
     for chemin in chemins:

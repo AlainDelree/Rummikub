@@ -54,7 +54,9 @@ for p in (SRC, SCRIPTS):
 
 from _corpus_positions_222 import etat_depuis_position
 from _limite_temps_ferme import (
-    CODE_LIMITE_TEMPS, CODE_TERMINE, lancer_avec_limite_ferme,
+    CODE_LIMITE_TEMPS,
+    CODE_TERMINE,
+    lancer_avec_limite_ferme,
 )
 from _mesure_volume_222 import resoudre_avec_limite
 from _rapport_duels import entete_machine
@@ -137,7 +139,7 @@ def _ligne_position(i: int, r: dict) -> str:
     cand_txt = "  ".join(
         f"n={n}:{c['nb_tuiles']}({c['perte'] if c['perte'] is not None else '?'})"
         for n, c in r["candidats"].items())
-    return (f"  #{i:<4} phase={m['phase']:<6} charge={str(m['charge']):<5} "
+    return (f"  #{i:<4} phase={m['phase']:<6} charge={m['charge']!s:<5} "
             f"joueurs={m['nb_joueurs']} "
             f"ref={ref['nb_tuiles']}/{ref['statut']}({ref['duree_s']:.2f}s) "
             f"actuel={act['nb_tuiles']}/{act['statut']} perte={act['perte']} "

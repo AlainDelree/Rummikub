@@ -75,8 +75,8 @@ def test_rapport_affiche_aucun_coup_possible_separement(capsys):
 
 def test_rapport_entete_dependances():
     resume = _resume_minimal()
-    import io
     import contextlib
+    import io
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         M.afficher_rapport(resume)

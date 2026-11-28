@@ -27,7 +27,6 @@ if SRC.is_dir() and str(SRC) not in sys.path:
 
 from rummikub.config import COULEURS_JOKERS
 
-
 # --------------------------------------------------------------------------- #
 # Identifiant de tuile <-> dict complet (déduction pure, pas de dépendance à
 # une partie en cours — voir ``tuiles.creer_sac``, format stable du projet).

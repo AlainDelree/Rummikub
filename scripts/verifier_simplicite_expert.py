@@ -88,19 +88,23 @@ for _p in (SRC, SCRIPTS):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from rummikub.config import NIVEAUX
-from rummikub.moteur import description_coup
+from _verif_solveur_exact import (
+    entete_dependances,
+    exiger_solveur_exact_ou_quitter,
+)
+
+from rummikub.moteur import description_coup, solveur_exact
 from rummikub.moteur import solveur as solveur_recherche
-from rummikub.moteur import solveur_exact
-from rummikub.moteur.solveur import mesurer_perturbation
 from rummikub.moteur.ia import jouer_ia
 from rummikub.moteur.partie import (
-    annuler_tour, backup_debut_tour, creer_partie, jouer_tour, passer_tour,
+    annuler_tour,
+    backup_debut_tour,
+    creer_partie,
+    jouer_tour,
+    passer_tour,
     piocher,
 )
-from _verif_solveur_exact import (
-    entete_dependances, exiger_solveur_exact_ou_quitter,
-)
+from rummikub.moteur.solveur import mesurer_perturbation
 
 logger = logging.getLogger("verifier_simplicite_expert")
 

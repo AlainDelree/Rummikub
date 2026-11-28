@@ -75,7 +75,7 @@ from dataclasses import dataclass, field
 # L'import de la bibliothèque est optionnel : ce module reste importable même
 # absente (DISPONIBLE=False), pour que scripts et tests se sautent proprement.
 try:
-    from rummikub_solver import RuleSet, SolverMode, MILPSolver  # type: ignore
+    from rummikub_solver import MILPSolver, RuleSet, SolverMode  # type: ignore
     DISPONIBLE = True
     _ERREUR_IMPORT = None
 except Exception as _exc:  # pragma: no cover - dépend de l'environnement
@@ -84,10 +84,9 @@ except Exception as _exc:  # pragma: no cover - dépend de l'environnement
     _ERREUR_IMPORT = _exc
 
 from rummikub.config import VALEUR_MAX
+from rummikub.moteur.partie import _plateau_vers_dict, plateau_depuis_dict
 from rummikub.moteur.tuiles import Tuile, tuile_depuis_dict
-from rummikub.moteur.partie import plateau_depuis_dict, _plateau_vers_dict
 from rummikub.moteur.validation import valider_combinaison
-
 
 MESSAGE_INSTALLATION = (
     "La bibliothèque « rummikub-solver » (solveur exact, licence MIT) est "

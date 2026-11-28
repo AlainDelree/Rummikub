@@ -2,7 +2,6 @@
 
 import random
 from dataclasses import dataclass
-from typing import Optional
 
 from rummikub.config import (
     COULEURS,
@@ -18,8 +17,8 @@ from rummikub.config import (
 @dataclass
 class Tuile:
     id: str                 # ex. "rouge_7_a", "joker_1"
-    valeur: Optional[int]   # 1-13, None si joker
-    couleur: Optional[str]  # "rouge"|"bleu"|"jaune"|"noir", None si joker
+    valeur: int | None   # 1-13, None si joker
+    couleur: str | None  # "rouge"|"bleu"|"jaune"|"noir", None si joker
     est_joker: bool = False
 
     def valeur_penalite(self, valeur_joker: int = 30) -> int:

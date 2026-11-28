@@ -40,8 +40,7 @@ if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
 from rummikub.moteur import solveur_exact as solveur_maison
-from rummikub.moteur.description_coup import (
-    etapes_coup_ia, mesurer_coup_ia)
+from rummikub.moteur.description_coup import etapes_coup_ia, mesurer_coup_ia
 
 _DONNEES = Path(__file__).resolve().parent / "donnees"
 

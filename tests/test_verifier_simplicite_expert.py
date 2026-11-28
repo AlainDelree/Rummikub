@@ -25,7 +25,6 @@ if str(_SCRIPTS) not in sys.path:
 
 import verifier_simplicite_expert as V
 
-
 # --------------------------------------------------------------------------- #
 # Fabrication de tuiles / combinaisons (dicts JSON comme le reste du moteur).
 # --------------------------------------------------------------------------- #

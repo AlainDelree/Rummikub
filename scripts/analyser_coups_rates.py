@@ -71,11 +71,18 @@ from rummikub.moteur.ia import BUDGET_TEMPS_EXPERT
 from rummikub.persistance.bilan import charger_journal, lister_journaux
 from rummikub.persistance.coups_rates import (
     BUDGETS_SERIE_DEFAUT,
-    analyser_decision_complete, budget_necessaire, calculer_resume_complet,
-    detecter_reserves_joueur, extraire_decisions_ia_toutes,
-    extraire_decisions_joueur, filtrer_journaux_depuis,
-    repartition_budget_necessaire, resume_joueur_humain,
-    top_coups_rates_complet, repartition_solveurs, LIBELLES_SOLVEUR,
+    LIBELLES_SOLVEUR,
+    analyser_decision_complete,
+    budget_necessaire,
+    calculer_resume_complet,
+    detecter_reserves_joueur,
+    extraire_decisions_ia_toutes,
+    extraire_decisions_joueur,
+    filtrer_journaux_depuis,
+    repartition_budget_necessaire,
+    repartition_solveurs,
+    resume_joueur_humain,
+    top_coups_rates_complet,
 )
 
 LIBELLE_MOMENT = {"avant_mise": "avant la mise initiale",

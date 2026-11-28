@@ -115,13 +115,17 @@ except Exception as _exc:  # pragma: no cover - dépend de l'environnement
     DISPONIBLE = False
     _ERREUR_IMPORT = _exc
 
-from rummikub.config import COULEURS, VALEUR_MIN, VALEUR_MAX, NB_JOKERS, \
-    MISE_INITIALE_MIN
-from rummikub.moteur.tuiles import Tuile, tuile_depuis_dict
-from rummikub.moteur.partie import plateau_depuis_dict, _plateau_vers_dict
-from rummikub.moteur.validation import valider_combinaison
+from rummikub.config import (
+    COULEURS,
+    MISE_INITIALE_MIN,
+    NB_JOKERS,
+    VALEUR_MAX,
+    VALEUR_MIN,
+)
 from rummikub.moteur import evaluation_main
-
+from rummikub.moteur.partie import _plateau_vers_dict, plateau_depuis_dict
+from rummikub.moteur.tuiles import Tuile, tuile_depuis_dict
+from rummikub.moteur.validation import valider_combinaison
 
 MESSAGE_INSTALLATION = (
     "Le solveur exact d'Expert a besoin de « highspy » (solveur HiGHS, licence "

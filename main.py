@@ -1,5 +1,7 @@
 from __future__ import annotations
-import os, sys
+
+import os
+import sys
 
 # Linux : WM_CLASS affiché dans la barre des tâches
 os.environ.setdefault("GDK_PROGRAM_CLASS", "Rummikub")

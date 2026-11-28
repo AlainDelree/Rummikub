@@ -1125,8 +1125,7 @@ def _etapes_coup_ia(plateau_avant: list, plateau_apres: list,
                                   for d in o["tuiles"]]
                 for d in tuiles_parties:
                     cadre[d["id"]] = {"tuile": d, "origine": "plateau"}
-                if slot in working:
-                    del working[slot]
+                working.pop(slot, None)
                 ids_touchees = [d["id"] for d in tuiles_parties]
                 texte = _texte_defaite(op["tuiles_avant"], tuiles_parties, desc)
             else:
