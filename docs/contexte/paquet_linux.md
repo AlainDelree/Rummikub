@@ -137,6 +137,25 @@ Relancée, cette même commande met à jour (nouvelle version installée
 par-dessus l'ancienne, données utilisateur hors de l'arborescence du
 paquet, jamais touchées).
 
+## Publication sur une Release GitHub (issue #292)
+
+`scripts/publier_deb.py vNN` (`vNN` = nom de la balise, ex. `v16`) publie le
+`.deb` sur la Release GitHub de cette balise, **déjà créée à la main**
+(installeur + archive Windows) : le script ne crée jamais de Release ni de
+balise. Il vérifie d'abord (messages en clair, avant tout travail long) que
+l'outil `gh` (GitHub CLI) est installé **et connecté** (`gh auth login`),
+que la Release existe déjà, et que la balise correspond à la version du
+dépôt (`version.json`, balise attendue `v<build>`). Il reconstruit ensuite
+le `.deb` avec `construire_deb.py --force-pyinstaller` (recompilation
+forcée, pour ne jamais publier un ancien build), envoie les deux fichiers
+(versionné + nom fixe) sur la Release avec `gh release upload --clobber`
+(remplace un fichier déjà présent, ne touche jamais aux fichiers Windows),
+puis ajoute en tête de la description de la Release le texte d'installation
+Ubuntu du `README.md`, repéré par un bloc balisé
+(`<!-- rummikub:installation-ubuntu:... -->`) : une relance met ce bloc à
+jour sans le dupliquer. Option `--a-blanc` : affiche tout sans rien envoyer
+ni modifier.
+
 ## Limites connues / non vérifié
 
 - Pas de lancement avec une vraie fenêtre (serveur graphique) dans cet

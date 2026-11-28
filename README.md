@@ -117,6 +117,23 @@ une recompilation), puis assemble `dist/rummikub_<version>_amd64.deb`. Voir
 `docs/contexte/paquet_linux.md` pour le détail (dépendances système,
 emplacements, limites connues).
 
+### Publier le paquet Linux sur une Release (réservé au mainteneur)
+
+Une fois la Release GitHub de la version publiée (installeur et archive
+Windows ajoutés à la main) :
+
+```
+python3 scripts/publier_deb.py vNN
+```
+
+(remplacer `vNN` par le nom de la balise, par exemple `v16`). Le script
+reconstruit le `.deb` à jour, l'envoie sur cette Release (remplace les
+fichiers déjà présents sans toucher aux fichiers Windows), et met à jour le
+texte d'installation Ubuntu en tête de la description. Il ne crée jamais de
+Release ni de balise. Ajouter `--a-blanc` pour voir ce qui serait fait sans
+rien envoyer ni modifier. Nécessite l'outil `gh` (GitHub CLI) installé et
+connecté (`gh auth login`) — voir `docs/contexte/paquet_linux.md`.
+
 ## Données personnelles
 
 Les réglages et les parties du joueur restent sur sa machine :

@@ -61,7 +61,8 @@ description_coup) ; `persistance/` = SQLite + journal/bilan/coups_rates ;
 - `pistes_amelioration_ia.md` — pistes d'amélioration de l'IA à tester (dont
   recherche multi-tours) : avant de proposer une nouvelle piste IA.
 - `paquet_linux.md` — paquet `.deb` Ubuntu LTS, chemins de données en mode
-  gelé Linux : avant de toucher `scripts/construire_deb.py` ou `config.py`
+  gelé Linux, publication sur une Release GitHub : avant de toucher
+  `scripts/construire_deb.py`, `scripts/publier_deb.py` ou `config.py`
   côté Linux.
 - `linter_securite.md` — traitement des avertissements `ruff --select S` :
   avant de supprimer un avertissement de sécurité du linter.
