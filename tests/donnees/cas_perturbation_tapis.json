@@ -1,0 +1,1128 @@
+[
+  {
+    "id": "coupure_suite_1",
+    "categorie": "suite_coupee_sans_besoin",
+    "description": "Reconstruction litterale du coup rapporte par Alain (joueur IA \"David\", niveau inconnu, rejeu pas-a-pas) : l'IA sort le 5 rouge de la suite rouge 5-11 pour former un groupe de 5, ce qui est necessaire, MAIS coupe en plus le reste (6 a 11) en deux suites 6-7-8 et 9-10-11 au lieu de le laisser en une seule suite 6-11. Le coup simple pose exactement les memes tuiles.",
+    "note_reproduction": "IMPORTANT : cette reconstruction precise NE reproduit PAS le defaut de facon fiable a aucun budget (0.05s a 5s) : le solveur exact trouve une troisieme alternative, encore meilleure, qui evite toute coupure (il etend le groupe de 11 avec le 11 rouge plutot que d'en extraire le 5, ramenant la suite rouge a 6-10, 5 tuiles, dans la limite enumeree). Le mecanisme general (longueur maximale des suites enumerees par le modele exact, voir le fichier de domaine) reste prouve par 'coupure_suite_minimale' ci-dessous, de facon totalement independante du budget. La difference suggere que le plateau reel comportait des elements non restitues par le paraphrase d'Alain (combinaisons supplementaires, jokers...). Ce cas est conserve pour la tracabilite du signalement original.",
+    "plateau_avant": [
+      [
+        {
+          "id": "bleu_11_a",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_a",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_11_a",
+          "valeur": 11,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_5_a",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_6_a",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_a",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_a",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_9_a",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_10_a",
+          "valeur": 10,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_11_a",
+          "valeur": 11,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "jaune_9_s",
+          "valeur": 9,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_s",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_s2",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_12_s",
+          "valeur": 12,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_13_s",
+          "valeur": 13,
+          "couleur": "jaune",
+          "est_joker": false
+        }
+      ]
+    ],
+    "main": [
+      {
+        "id": "bleu_5_main",
+        "valeur": 5,
+        "couleur": "bleu",
+        "est_joker": false
+      },
+      {
+        "id": "noir_5_main",
+        "valeur": 5,
+        "couleur": "noir",
+        "est_joker": false
+      }
+    ],
+    "plateau_apres_reel": [
+      [
+        {
+          "id": "bleu_11_a",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_a",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_11_a",
+          "valeur": 11,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_5_a",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_5_main",
+          "valeur": 5,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "noir_5_main",
+          "valeur": 5,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_6_a",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_a",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_a",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_9_a",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_10_a",
+          "valeur": 10,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_11_a",
+          "valeur": 11,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "jaune_9_s",
+          "valeur": 9,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_s",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_s2",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_12_s",
+          "valeur": 12,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_13_s",
+          "valeur": 13,
+          "couleur": "jaune",
+          "est_joker": false
+        }
+      ]
+    ],
+    "plateau_apres_minimal": [
+      [
+        {
+          "id": "bleu_11_a",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_a",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_11_a",
+          "valeur": 11,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_5_a",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_5_main",
+          "valeur": 5,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "noir_5_main",
+          "valeur": 5,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_6_a",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_a",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_a",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_9_a",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_10_a",
+          "valeur": 10,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_11_a",
+          "valeur": 11,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "jaune_9_s",
+          "valeur": 9,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_s",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_s2",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_12_s",
+          "valeur": 12,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_13_s",
+          "valeur": 13,
+          "couleur": "jaune",
+          "est_joker": false
+        }
+      ]
+    ],
+    "cout_reel": [
+      4,
+      4,
+      4
+    ],
+    "cout_minimal": [
+      1,
+      2,
+      2
+    ],
+    "niveaux_affectes": [],
+    "niveaux_affectes_note": "Non mesure directement sur CETTE reconstruction : voir 'coupure_suite_minimale' pour une mesure fiable par niveau.",
+    "source": "Issue #295, rapport d'Alain (rejeu pas-a-pas, 7 etapes)."
+  },
+  {
+    "id": "coupure_suite_minimale",
+    "categorie": "suite_coupee_sans_besoin",
+    "description": "Reproduction minimale et DETERMINISTE (tous budgets testes, 0.05s a 5s, meme resultat) du mecanisme de la categorie 'suite coupee sans besoin' : une suite rouge de 7 tuiles (3 a 9), totalement ETRANGERE a la main jouee (noir 5-6-7, nouvelle combinaison), se retrouve neanmoins coupee en deux suites (3-4-5 et 6-7-8-9) des que le modele exact resout le plateau. Cause structurelle prouvee : le modele exact n'enumere que des suites de longueur 3 a 5 (moteur/solveur_exact.py::_MAX_LEN_SUITE = 5) ; toute suite existante d'au moins 6 tuiles est donc TOUJOURS reconstruite en plusieurs morceaux, meme sans le moindre rapport avec la main.",
+    "plateau_avant": [
+      [
+        {
+          "id": "rouge_3_a",
+          "valeur": 3,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_4_a",
+          "valeur": 4,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_5_a",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_6_a",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_a",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_a",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_9_a",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_10_a",
+          "valeur": 10,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_a",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_10_a",
+          "valeur": 10,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ]
+    ],
+    "main": [
+      {
+        "id": "noir_5_main",
+        "valeur": 5,
+        "couleur": "noir",
+        "est_joker": false
+      },
+      {
+        "id": "noir_6_main",
+        "valeur": 6,
+        "couleur": "noir",
+        "est_joker": false
+      },
+      {
+        "id": "noir_7_main",
+        "valeur": 7,
+        "couleur": "noir",
+        "est_joker": false
+      }
+    ],
+    "plateau_apres_reel": [
+      [
+        {
+          "id": "bleu_10_a",
+          "valeur": 10,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_a",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_10_a",
+          "valeur": 10,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_3_a",
+          "valeur": 3,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_4_a",
+          "valeur": 4,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_5_a",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_6_a",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_a",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_a",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_9_a",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "noir_5_main",
+          "valeur": 5,
+          "couleur": "noir",
+          "est_joker": false
+        },
+        {
+          "id": "noir_6_main",
+          "valeur": 6,
+          "couleur": "noir",
+          "est_joker": false
+        },
+        {
+          "id": "noir_7_main",
+          "valeur": 7,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ]
+    ],
+    "plateau_apres_minimal": [
+      [
+        {
+          "id": "bleu_10_a",
+          "valeur": 10,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_a",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_10_a",
+          "valeur": 10,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_3_a",
+          "valeur": 3,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_4_a",
+          "valeur": 4,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_5_a",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_6_a",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_a",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_a",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_9_a",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "noir_5_main",
+          "valeur": 5,
+          "couleur": "noir",
+          "est_joker": false
+        },
+        {
+          "id": "noir_6_main",
+          "valeur": 6,
+          "couleur": "noir",
+          "est_joker": false
+        },
+        {
+          "id": "noir_7_main",
+          "valeur": 7,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ]
+    ],
+    "cout_reel": [
+      3,
+      3,
+      3
+    ],
+    "cout_minimal": [
+      0,
+      1,
+      1
+    ],
+    "niveaux_affectes": [
+      "Intermédiaire",
+      "Avancé",
+      "Expert"
+    ],
+    "niveaux_affectes_note": "Mesure directe (moteur/ia._coup_selon_perturbation, budget 1.5s) : Debutant et Facile (perturbation_max=1) replient sur le coup SANS rearrangement (la suite de 7 tuiles reste intacte, deplacement mesure superieur a leur plafond) ; Intermediaire (max=3), Avance (max=6) et Expert (illimite) jouent le coup complet du solveur exact, qui coupe TOUJOURS la suite (deplacement mesure a 3, sous leurs trois plafonds).",
+    "source": "Construit pour l'issue #295 a partir du mecanisme identifie dans le cas n°1."
+  },
+  {
+    "id": "echange_identique_1",
+    "categorie": "echange_tuiles_identiques",
+    "description": "Reconstruction du coup rapporte par Alain (joueur IA \"David\", niveau Expert). Le 12 bleu (main) remplace le joker dans la suite bleue (11-joker-13), et le joker libere forme une nouvelle suite 5-6-7 bleue avec deux autres tuiles de la main (legitime, 3 tuiles posees) ; MAIS l'IA echange en plus les deux 11 bleu (celui du groupe de 11 et celui de la suite bleue), deux tuiles d'aspect identique, sans le moindre effet visible sur le tapis.",
+    "cause_probable": "CONFIRME par execution reelle du code (moteur/description_coup.py) : le relabelage des tuiles indiscernables (_relabeler_tuiles_indiscernables, #207) ne corrige que les combinaisons ENTIEREMENT identiques avant/apres. Ici la suite bleue change reellement (le joker part), donc n'est pas concernee par ce relabelage ; la decision 'continuation ou dissolution' d'une combinaison (moteur/description_coup._construire_operations) compte ensuite la MAJORITE des tuiles par IDENTIFIANT, pas par ASPECT - si l'identifiant du 11 bleu d'origine a migre vers l'AUTRE combinaison, la majorite par identifiant ne voit plus la continuation evidente (2 tuiles sur 3 sont pourtant de meme aspect qu'avant), et le groupe de 11 est affiche comme detruit+recree. Correction la plus simple recommandee (NON implementee ici) : ne pas afficher ces echanges, en etendant le relabelage par aspect a la racine, dans moteur/solveur_exact.py::_reconstruire (preferer assigner a chaque emplacement une tuile physique qui appartenait deja a CETTE combinaison avant le coup, parmi les tuiles de meme aspect disponibles) plutot que de corriger seulement l'affichage.",
+    "plateau_avant": [
+      [
+        {
+          "id": "rouge_5_b",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_5_plateau",
+          "valeur": 5,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "noir_5_b",
+          "valeur": 5,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_11_g",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_b",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_11_b",
+          "valeur": 11,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_6_b",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_b",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_b",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_9_b",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_10_b",
+          "valeur": 10,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_11_b",
+          "valeur": 11,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "jaune_9_b",
+          "valeur": 9,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_b",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_b2",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_12_b",
+          "valeur": 12,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_13_b",
+          "valeur": 13,
+          "couleur": "jaune",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_11_s",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "joker_1",
+          "valeur": null,
+          "couleur": "bleu",
+          "est_joker": true
+        },
+        {
+          "id": "bleu_13_b",
+          "valeur": 13,
+          "couleur": "bleu",
+          "est_joker": false
+        }
+      ]
+    ],
+    "main": [
+      {
+        "id": "bleu_5_main",
+        "valeur": 5,
+        "couleur": "bleu",
+        "est_joker": false
+      },
+      {
+        "id": "bleu_7_main",
+        "valeur": 7,
+        "couleur": "bleu",
+        "est_joker": false
+      },
+      {
+        "id": "bleu_12_main",
+        "valeur": 12,
+        "couleur": "bleu",
+        "est_joker": false
+      }
+    ],
+    "plateau_apres_reel": [
+      [
+        {
+          "id": "rouge_5_b",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_5_plateau",
+          "valeur": 5,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "noir_5_b",
+          "valeur": 5,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_11_s",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_b",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_11_b",
+          "valeur": 11,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_6_b",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_b",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_b",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_9_b",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_10_b",
+          "valeur": 10,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_11_b",
+          "valeur": 11,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "jaune_9_b",
+          "valeur": 9,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_b",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_b2",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_12_b",
+          "valeur": 12,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_13_b",
+          "valeur": 13,
+          "couleur": "jaune",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_11_g",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_12_main",
+          "valeur": 12,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_13_b",
+          "valeur": 13,
+          "couleur": "bleu",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_5_main",
+          "valeur": 5,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "joker_1",
+          "valeur": null,
+          "couleur": "bleu",
+          "est_joker": true
+        },
+        {
+          "id": "bleu_7_main",
+          "valeur": 7,
+          "couleur": "bleu",
+          "est_joker": false
+        }
+      ]
+    ],
+    "plateau_apres_minimal": [
+      [
+        {
+          "id": "rouge_5_b",
+          "valeur": 5,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_5_plateau",
+          "valeur": 5,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "noir_5_b",
+          "valeur": 5,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_11_g",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_b",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "noir_11_b",
+          "valeur": 11,
+          "couleur": "noir",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_6_b",
+          "valeur": 6,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_7_b",
+          "valeur": 7,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_8_b",
+          "valeur": 8,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "rouge_9_b",
+          "valeur": 9,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_10_b",
+          "valeur": 10,
+          "couleur": "rouge",
+          "est_joker": false
+        },
+        {
+          "id": "rouge_11_b",
+          "valeur": 11,
+          "couleur": "rouge",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "jaune_9_b",
+          "valeur": 9,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_10_b",
+          "valeur": 10,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_11_b2",
+          "valeur": 11,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_12_b",
+          "valeur": 12,
+          "couleur": "jaune",
+          "est_joker": false
+        },
+        {
+          "id": "jaune_13_b",
+          "valeur": 13,
+          "couleur": "jaune",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_11_s",
+          "valeur": 11,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_12_main",
+          "valeur": 12,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "bleu_13_b",
+          "valeur": 13,
+          "couleur": "bleu",
+          "est_joker": false
+        }
+      ],
+      [
+        {
+          "id": "bleu_5_main",
+          "valeur": 5,
+          "couleur": "bleu",
+          "est_joker": false
+        },
+        {
+          "id": "joker_1",
+          "valeur": null,
+          "couleur": "bleu",
+          "est_joker": true
+        },
+        {
+          "id": "bleu_7_main",
+          "valeur": 7,
+          "couleur": "bleu",
+          "est_joker": false
+        }
+      ]
+    ],
+    "cout_reel": [
+      3,
+      3,
+      3
+    ],
+    "cout_minimal": [
+      1,
+      2,
+      2
+    ],
+    "niveaux_affectes": [
+      "Débutant",
+      "Facile",
+      "Intermédiaire",
+      "Avancé",
+      "Expert"
+    ],
+    "niveaux_affectes_note": "Mesure directe (moteur/ia._coup_selon_perturbation, budget 5s) : les CINQ niveaux reproduisent l'echange (2 occurrences a chaque fois) — l'echange de tuiles identiques n'ajoute, par definition (#199), AUCUN deplacement mesure par mesurer_perturbation, donc n'est jamais bride par perturbation_max, quel que soit le niveau.",
+    "source": "Issue #295, rapport d'Alain (rejeu pas-a-pas, 7 etapes, resume ecrit mentionnant lui-meme la creation et la destruction des memes combinaisons)."
+  }
+]

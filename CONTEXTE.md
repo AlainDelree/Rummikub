@@ -60,6 +60,8 @@ description_coup) ; `persistance/` = SQLite + journal/bilan/coups_rates ;
   de toucher `niveaux.py` ou de relancer une campagne de calibrage.
 - `pistes_amelioration_ia.md` — pistes d'amélioration de l'IA à tester (dont
   recherche multi-tours) : avant de proposer une nouvelle piste IA.
+- `ia_perturbation_tapis.md` — coups IA perturbant le tapis sans besoin :
+  avant de corriger un coup gaspilleur.
 - `paquet_linux.md` — paquet `.deb` Ubuntu LTS, chemins de données en mode
   gelé Linux, publication sur une Release GitHub : avant de toucher
   `scripts/construire_deb.py`, `scripts/publier_deb.py` ou `config.py`
