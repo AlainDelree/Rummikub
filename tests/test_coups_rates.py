@@ -361,7 +361,6 @@ def test_decisions_ia_ne_melangent_pas_deux_manches():
     decisions = CR.extraire_decisions_ia(_journal_deux_manches())
     # 2 pioches reconstituables (tour 3 de chaque manche) ; la pioche de
     # frontière (manche 2, tour 1) est exclue.
-    manches_tours = sorted((d.get("tour"),) for d in decisions)
     assert len(decisions) == 2
 
 

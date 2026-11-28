@@ -190,12 +190,11 @@ def _limite_temps_par_test(request):
     limite = (_LIMITE_TEMPS_TEST_LENT_S
               if request.node.get_closest_marker("lent")
               else _LIMITE_TEMPS_TEST_S)
-    fichier = open(FICHIER_TRACE_DEPASSEMENT, "w", encoding="utf-8")
-    fichier.write(f"Test en dépassement (> {limite:.0f}s) : {request.node.nodeid}\n")
-    fichier.flush()
-    faulthandler.dump_traceback_later(limite, file=fichier, exit=True)
-    try:
-        yield
-    finally:
-        faulthandler.cancel_dump_traceback_later()
-        fichier.close()
+    with open(FICHIER_TRACE_DEPASSEMENT, "w", encoding="utf-8") as fichier:
+        fichier.write(f"Test en dépassement (> {limite:.0f}s) : {request.node.nodeid}\n")
+        fichier.flush()
+        faulthandler.dump_traceback_later(limite, file=fichier, exit=True)
+        try:
+            yield
+        finally:
+            faulthandler.cancel_dump_traceback_later()

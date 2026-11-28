@@ -157,9 +157,7 @@ def _partie_dans_periode(partie: dict, depuis: str, jusqu: str) -> bool:
     debut = partie.get("debut") or ""
     if depuis and debut < depuis:
         return False
-    if jusqu and debut > jusqu:
-        return False
-    return True
+    return not (jusqu and debut > jusqu)
 
 
 # --------------------------------------------------------------------------- #

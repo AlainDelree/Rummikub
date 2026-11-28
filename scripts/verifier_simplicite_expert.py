@@ -761,12 +761,12 @@ def ecrire_fichier_exemples(enregistrements: list, chemin: Path, resume: dict,
         "aucune tuile : la perturbation reste faible. Défaire puis recomposer des",
         "combinaisons déplace des tuiles : la perturbation monte.",
         "",
-        f"Bilan chiffré sur cet échantillon : {resume['total']} poses d'Expert, "
-        f"{comp} comparables,",
-        f"{resume['minimaux']} au minimum de perturbation "
-        f"({_pct(resume['minimaux'], comp)}), "
-        f"{resume['evitables']} décomposition(s) évitable(s) "
-        f"({_pct(resume['evitables'], comp)}).",
+        (f"Bilan chiffré sur cet échantillon : {resume['total']} poses d'Expert, "
+         f"{comp} comparables,"),
+        (f"{resume['minimaux']} au minimum de perturbation "
+         f"({_pct(resume['minimaux'], comp)}), "
+         f"{resume['evitables']} décomposition(s) évitable(s) "
+         f"({_pct(resume['evitables'], comp)})."),
         "",
         "Pour régénérer ce fichier sur vos propres parties :",
         f"    {commande}",

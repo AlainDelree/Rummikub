@@ -213,8 +213,8 @@ def _entete_rapport(nb_donnes: int, seed: int, max_tours: int,
                     limite_temps: float | None,
                     budget_solveur: float | None) -> list[str]:
     lignes = ["=" * 78,
-              "TOURNOI EN ÉCHELLE PAR DUELS ENTRE NIVEAUX VOISINS (issue #213, "
-              "critère #220)"]
+              ("TOURNOI EN ÉCHELLE PAR DUELS ENTRE NIVEAUX VOISINS (issue #213, "
+               "critère #220)")]
     lignes.extend(entete_machine())
     budget_txt = (f"{budget_solveur:.2f} s/tour" if budget_solveur is not None
                   else "production (1.50 s)")

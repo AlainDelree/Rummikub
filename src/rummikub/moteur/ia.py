@@ -70,7 +70,7 @@ def _candidats_groupes(tuiles):
         if t.est_joker:
             continue
         par_valeur.setdefault(t.valeur, {}).setdefault(t.couleur, t)
-    for _valeur, par_couleur in par_valeur.items():
+    for par_couleur in par_valeur.values():
         distincts = list(par_couleur.values())
         for taille in (3, 4):
             if len(distincts) >= taille:
@@ -95,7 +95,7 @@ def _candidats_suites(tuiles):
             continue
         par_couleur.setdefault(t.couleur, {}).setdefault(t.valeur, t)
 
-    for _couleur, vmap in par_couleur.items():
+    for vmap in par_couleur.values():
         for debut in range(VALEUR_MIN, VALEUR_MAX + 1):
             for fin in range(debut + 2, VALEUR_MAX + 1):
                 combo = []

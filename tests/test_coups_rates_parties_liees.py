@@ -56,7 +56,6 @@ _JOUEURS = [_joueur("Alain", False), _joueur("Bot", True, "Expert")]
 def _fichier_A(avec_cle=False):
     """Début de partie : le Bot (idx 1) fait sa mise initiale au tour 2."""
     mains_debut = [{"nom": "Alain", "tuiles": []}, {"nom": "Bot", "tuiles": _MAIN_BOT}]
-    kw = {}
     actions = [
         _action(1, 0, "pose", nb_tuiles_posees=3, mains=mains_debut, plateau=[],
                 mises_initiales=[True, False] if avec_cle else None),

@@ -45,7 +45,7 @@ def test_parser_reglage_valide_inf():
 
 @pytest.mark.parametrize("texte", ["none/0", "illimite/0", "illimité/0", "∞/0"])
 def test_parser_reglage_synonymes_illimite(texte):
-    niveau, bridage = M.parser_reglage(f"Expert={texte}")
+    _niveau, bridage = M.parser_reglage(f"Expert={texte}")
     assert bridage.perturbation_max is None
 
 

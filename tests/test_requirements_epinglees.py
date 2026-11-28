@@ -19,7 +19,7 @@ def _lignes_dependances() -> list[str]:
     lignes = []
     for brute in _REQUIREMENTS.read_text(encoding="utf-8").splitlines():
         ligne = brute.strip()
-        if not ligne or ligne.startswith("#") or ligne.startswith("-"):
+        if not ligne or ligne.startswith(("#", "-")):
             continue
         lignes.append(ligne)
     return lignes

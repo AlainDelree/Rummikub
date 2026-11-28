@@ -1145,7 +1145,7 @@ def detecter_reserves_joueur(decisions: list, resultats: list, *,
 
         if i + 1 >= len(decisions):
             continue  # pas de tour suivant du même joueur dans ce journal.
-        d2, r2 = decisions[i + 1], resultats[i + 1]
+        d2 = decisions[i + 1]
 
         ids_posees_suivant = set(d2.get("ids_tuiles_reelles") or [])
         reussies_ici = ids_gardees & ids_posees_suivant

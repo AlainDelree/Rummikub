@@ -191,19 +191,19 @@ def depuis_preset(nom: str, nb_manches: int = 1) -> ConfigEvaluation:
         position = "apres_simplicite"
 
     presets = {
-        "off": dict(active=False),
-        "complet": dict(active=True, doublons=True, bords=True, points=True),
-        "doublons": dict(active=True, doublons=True, bords=False, points=False),
-        "bords": dict(active=True, doublons=False, bords=True, points=False),
-        "points": dict(active=True, doublons=False, bords=False, points=True),
-        "points-nul": dict(active=True, doublons=False, bords=False,
-                           points=True, poids_points=0),
-        "points-faible": dict(active=True, doublons=False, bords=False,
-                              points=True, poids_points=1),
-        "points-moyen": dict(active=True, doublons=False, bords=False,
-                             points=True, poids_points=3),
-        "points-fort": dict(active=True, doublons=False, bords=False,
-                            points=True, poids_points=8),
+        "off": {"active": False},
+        "complet": {"active": True, "doublons": True, "bords": True, "points": True},
+        "doublons": {"active": True, "doublons": True, "bords": False, "points": False},
+        "bords": {"active": True, "doublons": False, "bords": True, "points": False},
+        "points": {"active": True, "doublons": False, "bords": False, "points": True},
+        "points-nul": {"active": True, "doublons": False, "bords": False,
+                       "points": True, "poids_points": 0},
+        "points-faible": {"active": True, "doublons": False, "bords": False,
+                          "points": True, "poids_points": 1},
+        "points-moyen": {"active": True, "doublons": False, "bords": False,
+                         "points": True, "poids_points": 3},
+        "points-fort": {"active": True, "doublons": False, "bords": False,
+                        "points": True, "poids_points": 8},
     }
     if base not in presets:
         raise ValueError(f"preset d'évaluation inconnu : {nom!r}")

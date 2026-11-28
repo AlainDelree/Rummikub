@@ -7,6 +7,7 @@ sans dépendances, et compatibilité du niveau retiré « Champion du Monde »
 import copy
 import json
 import math
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -129,7 +130,7 @@ def test_reglages_calibres_267():
         return math.inf if b.perturbation_max is None else b.perturbation_max
 
     du_faible_au_fort = [niveaux.BRIDAGES[n] for n in NIVEAUX]
-    for faible, fort in zip(du_faible_au_fort, du_faible_au_fort[1:]):
+    for faible, fort in pairwise(du_faible_au_fort):
         plus_fort_en_perturbation = perturbation_cle(fort) > perturbation_cle(faible)
         plus_fort_en_oubli = fort.taux_oubli < faible.taux_oubli
         assert plus_fort_en_perturbation or plus_fort_en_oubli
