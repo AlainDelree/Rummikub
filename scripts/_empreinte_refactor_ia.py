@@ -27,9 +27,12 @@ Usage ::
 import argparse
 import hashlib
 import json
+import logging
 import random
 import sys
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 RACINE = Path(__file__).resolve().parent.parent
 SRC = RACINE / "src"
@@ -58,10 +61,11 @@ def _jouer_un_tour(etat, idx, niveau, budget_temps):
     « coup invalide/exception » des autres scripts (secours : pioche)."""
     try:
         res_ia = jouer_niveau_bride(etat, idx, niveau, budget_temps=budget_temps)
-    except Exception as exc:  # pragma: no cover - ne doit jamais arriver
+    except Exception:  # pragma: no cover - ne doit jamais arriver
+        logger.exception("Exception de l'IA (niveau %s) au tour", niveau)
         annuler_tour(etat)
         res = piocher(etat)
-        return {"action": "exception", "detail": str(exc)}, res["etat"]
+        return {"action": "exception"}, res["etat"]
 
     action = res_ia.get("action")
     if action == "jouer":
