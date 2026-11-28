@@ -570,8 +570,8 @@ calibration : il n'a aucune cible et ne modifie aucun réglage.
 
 ### Règle de l'ouverture appliquée à l'IA (issue #273, étude #270)
 
-`_coup_maximal` (`moteur/ia.py`, chemin de Facile/Intermédiaire/Avancé en
-repli) prolongeait à tort, pendant le tour de l'ouverture, des combinaisons
+`_coup_maximal` (`moteur/recherche_coups.py` depuis #286, ex-`ia.py`, chemin
+de Facile/Intermédiaire/Avancé en repli) prolongeait à tort, pendant le tour de l'ouverture, des combinaisons
 déjà posées par d'AUTRES joueurs aux tours précédents — interdit par les
 règles du jeu (décision d'Alain : aucune combinaison préexistante modifiée
 avant la mise initiale, voir `docs/contexte/moteur_regles.md`). Corrigé :

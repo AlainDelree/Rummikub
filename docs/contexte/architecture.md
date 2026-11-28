@@ -47,8 +47,16 @@ src/rummikub/
     partie.py               État de partie, tours, pioche, backup, manches.
     score.py                calculer_scores_manche, trouver_gagnant_manche.
     ia.py                   5 niveaux d'IA sur un même moteur exact bridé
-                            (voir §16, issue #213) + tactiques de
-                            récupération de joker (voir §8, repli).
+                            (voir §16, issue #213) : point d'entrée
+                            (jouer_ia), chaîne de décision par niveau et
+                            échéance de tour (#279) — seul endroit qui lit
+                            l'horloge (issue #286, voir recherche_coups.py/
+                            jokers.py ci-dessous).
+    recherche_coups.py      Combinaisons depuis le chevalet, extensions du
+                            plateau, coup maximal, scission d'une suite
+                            longue — extrait de ia.py (#286).
+    jokers.py               Tactiques de récupération/libération de joker
+                            (voir §8, repli) — extrait de ia.py (#286).
     niveaux.py              Paramètres d'affaiblissement des niveaux (niveaux_ia_calibrage.md §16).
     solveur.py              Solveur de réarrangement global du plateau,
                             utilisé par Expert (voir §8bis, #186).

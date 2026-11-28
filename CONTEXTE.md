@@ -42,7 +42,7 @@ description_coup) ; `persistance/` = SQLite + journal/bilan/coups_rates ;
 - `tests_frontend.md` — suite de tests + méthode Playwright/mock : avant tout
   test ou vérification front-end.
 - `joker_tactiques.md` — tactiques de récupération de joker (niveau Avancé) :
-  avant de modifier `ia.py` côté Avancé.
+  avant de modifier `ia.py`/`jokers.py` côté Avancé.
 - `solveur_expert.md` — solveur de réarrangement global (niveau Expert) :
   avant de toucher `solveur.py` ou le comportement d'Expert.
 - `solveur_verification_exacte.md` — solveur exact, vérif croisée bibliothèque,

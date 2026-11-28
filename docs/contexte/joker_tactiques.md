@@ -1,6 +1,12 @@
 # Tactiques de récupération/libération de joker de l'IA (niveau Avancé)
 
-## 8. Tactiques de récupération/libération de joker de l'IA (`moteur/ia.py`)
+## 8. Tactiques de récupération/libération de joker de l'IA (`moteur/jokers.py`)
+
+> **Depuis l'issue #286**, ces tactiques vivent dans `moteur/jokers.py`
+> (extrait de `moteur/ia.py`, pur déplacement de code). La chaîne de
+> décision par niveau qui les APPELLE (`jouer_niveau_bride` et les
+> fonctions de gestion du joker par tour, échéance de tour #279) reste
+> dans `moteur/ia.py`, seul endroit qui lit l'horloge.
 
 > Liste à tenir à jour par toute future issue qui ajoute ou modifie une
 > tactique de joker (objectif : pouvoir un jour revoir les niveaux de
@@ -93,10 +99,11 @@
   (§8bis) — voir `test_expert_demantele_completement_une_courte_suite_
   avec_joker` dans `tests/test_ia.py`.
 
-Note : `_coup_scission` (`ia.py`) couvre le cas « tuile réelle » (bout ou
-milieu de suite, #181) ; elle n'est plus limitée aux seuls bouts de suite,
-mais reste étrangère aux jokers (dont la libération, bout ou milieu, passe
-par `_liberations_possibles`).
+Note : `_coup_scission` (`moteur/recherche_coups.py` depuis #286, ex-`ia.py`)
+couvre le cas « tuile réelle » (bout ou milieu de suite, #181) ; elle n'est
+plus limitée aux seuls bouts de suite, mais reste étrangère aux jokers (dont
+la libération, bout ou milieu, passe par `_liberations_possibles`,
+`moteur/jokers.py`).
 
 **Règle de l'ouverture (#273)** : toutes les tactiques de ce paragraphe
 (`_liberations_possibles`, `_coup_scission`) sont déjà gardées par

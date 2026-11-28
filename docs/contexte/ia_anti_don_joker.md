@@ -29,7 +29,8 @@ elle-même) peut le reprendre à son tour **sans poser aucune tuile ET sans
 recomposer le tapis** — c'est-à-dire que le simple RETRAIT du joker, SANS
 AUCUNE AUTRE MODIFICATION, laisse déjà les combinaisons restantes valides.
 Trois voies, codées dans `jokers_libres_sur_plateau(plateau)`
-(`moteur/ia.py`), toutes réutilisant une détection déjà codée pour l'IA
+(`moteur/jokers.py` depuis #286, réexportée par `moteur/ia.py`), toutes
+réutilisant une détection déjà codée pour l'IA
 elle-même (joker_tactiques.md §8), SANS qu'aucune ne consomme de tuile du
 chevalet — condition commune aux trois :
 
