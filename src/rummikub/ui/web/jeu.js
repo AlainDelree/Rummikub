@@ -54,6 +54,11 @@ let indexAutoIAProgramme = null; // index_joueur_actuel pour lequel un jeu auto 
 // accepté par le serveur tout en désynchronisant l'animation en cours
 // (issue #151, suite de #146 qui ne couvrait que la latence AVANT le coup).
 let animationCoupIAEnCours = false;
+// Ids des tuiles de la combinaison en cours de construction pendant l'animation
+// du coup IA (issue #294) : non null uniquement pendant `animerPoseTuiles`,
+// consulté par `rafraichirPlateau` pour surligner cette seule combinaison le
+// temps qu'elle se construise, avant de passer à la suivante.
+let idsComboEnConstructionIA = null;
 let dezoomAutoActif = true;     // réglage "Dé-zoom automatique du tapis" (issue #135) ;
                                   // persisté via Reglages
 // issue #155 : dès que le joueur touche lui-même au zoom (clic sur 100/75/50%) une
@@ -386,6 +391,12 @@ function rafraichirPlateau() {
     // signalée en rouge jusqu'à ce que le joueur la complète/corrige ou annule.
     const estSignaleeInvalide = combosInvalidesSignatures.includes(signatureCombo(combo));
     if (combo.length < 3 || estSignaleeInvalide) groupe.classList.add("combi-invalide");
+    // Surlignage de la combinaison en cours de construction par l'animation
+    // du coup IA (issue #294) — voir `idsComboEnConstructionIA`.
+    if (idsComboEnConstructionIA &&
+        combo.some(d => idsComboEnConstructionIA.has(d.id))) {
+      groupe.classList.add("combi-ia-construction");
+    }
 
     // En mode ciblé : cette combo est-elle celle qui montre ses zones ?
     const estActive = modeCible && comboActive === idxCombo;
@@ -1688,12 +1699,83 @@ function trouverTuilesDeplacees(ancienPlateau, nouveauPlateau) {
   return [...idsDeplaces].map(id => comboApresParId.get(id));
 }
 
-// Anime sur le tapis, dans l'ordre : d'abord les tuiles déjà posées qui
-// changent de combinaison (`tuilesDeplacees`, surbrillance bleue — cas d'un
-// réarrangement comme _coup_scission), puis les tuiles neuves venues de la
-// main (`tuiAjoutees`, surbrillance dorée), une par une au rythme
-// `delaiEntreTuiles`. Part de `plateauAvant` (état initial, donc les tuiles
-// déplacées encore dans leur ancienne combinaison) et converge vers
+// Regroupe les tuiles à animer (`tuiAjoutees` + `tuilesDeplacees`) PAR
+// COMBINAISON D'ARRIVÉE plutôt que de les enchaîner en deux blocs bruts
+// (issue #294) : avant cette issue, toutes les tuiles déplacées défilaient
+// d'abord, puis toutes les tuiles neuves — deux tuiles d'une même
+// combinaison pouvaient donc se retrouver très éloignées l'une de l'autre
+// dans l'animation dès que l'une venait du tapis et l'autre de la main,
+// donnant l'impression que l'IA recomposait le tapis au hasard.
+// - Ordre ENTRE combinaisons : celles qui complètent une combinaison déjà
+//   présente sur le tapis avant le coup (continuation : extension, joker
+//   remplacé...) d'abord, puis les combinaisons entièrement nouvelles —
+//   dans les deux cas par index croissant du plateau d'arrivée (gauche à
+//   droite dans `plateauApres`, ordre stable et prévisible).
+// - Ordre DANS une combinaison : position finale croissante (`idxTuile`),
+//   qui correspond déjà à l'ordre naturel croissant des valeurs pour une
+//   suite (contrainte positionnelle de `valider_suite`) ; pour un groupe
+//   (plusieurs couleurs à la même valeur), tri explicite par couleur
+//   (mêmes rangs que le tri du chevalet, `COULEURS_ORDRE`), joker en dernier.
+function construireGroupesAnimationIA(
+  tuiAjoutees, tuilesDeplacees, plateauAvant, plateauApres,
+) {
+  const idsAncien = new Set(
+    (plateauAvant || []).flatMap(combo => combo.map(d => d.id))
+  );
+  const parCombo = new Map(); // idxCombo -> [{ dict, idxCombo, idxTuile, deplacee }]
+  const ajouter = (t, deplacee) => {
+    if (!parCombo.has(t.idxCombo)) parCombo.set(t.idxCombo, []);
+    parCombo.get(t.idxCombo).push({ ...t, deplacee });
+  };
+  tuilesDeplacees.forEach(t => ajouter(t, true));
+  tuiAjoutees.forEach(t => ajouter(t, false));
+
+  parCombo.forEach((etapesCombo, idxCombo) => {
+    const combo = (plateauApres || [])[idxCombo] || [];
+    const nbCouleursReelles = new Set(
+      combo.filter(d => !d.est_joker).map(d => d.couleur)
+    ).size;
+    if (nbCouleursReelles > 1) {
+      // Groupe : tri par couleur, joker en dernier.
+      etapesCombo.sort((a, b) => {
+        if (a.dict.est_joker) return 1;
+        if (b.dict.est_joker) return -1;
+        const ca = COULEURS_ORDRE[a.dict.couleur] ?? 9;
+        const cb = COULEURS_ORDRE[b.dict.couleur] ?? 9;
+        return ca - cb;
+      });
+    } else {
+      // Suite (ou groupe réduit à une seule couleur réelle visible, ex.
+      // presque tout en jokers) : position finale croissante = valeur
+      // croissante, déjà garanti par le moteur pour une suite valide.
+      etapesCombo.sort((a, b) => a.idxTuile - b.idxTuile);
+    }
+  });
+
+  const idxCombos = [...parCombo.keys()];
+  idxCombos.sort((a, b) => {
+    const combinaisonExistaitDeja = (idx) =>
+      ((plateauApres || [])[idx] || []).some(d => idsAncien.has(d.id));
+    const contA = combinaisonExistaitDeja(a);
+    const contB = combinaisonExistaitDeja(b);
+    if (contA !== contB) return contA ? -1 : 1;
+    return a - b;
+  });
+
+  return idxCombos.map(idxCombo => ({
+    idsFinaux: new Set(((plateauApres || [])[idxCombo] || []).map(d => d.id)),
+    etapes: parCombo.get(idxCombo),
+  }));
+}
+
+// Anime sur le tapis, combinaison par combinaison (issue #294 ; auparavant
+// deux blocs bruts : d'abord toutes les tuiles déjà posées qui changent de
+// combinaison, `tuilesDeplacees`, surbrillance bleue — cas d'un réarrangement
+// comme _coup_scission —, puis toutes les tuiles neuves venues de la main,
+// `tuiAjoutees`, surbrillance dorée). Une par une au rythme
+// `delaiEntreTuiles`, une courte pause supplémentaire marquant le passage à
+// la combinaison suivante. Part de `plateauAvant` (état initial, donc les
+// tuiles déplacées encore dans leur ancienne combinaison) et converge vers
 // `plateauApres`. Utilisé pour le coup IA en direct (jouerIA) et pour son
 // rejeu à la demande (issue #144 ; réarrangement + rythme : issue #149).
 // `premierePause`/`finPause` (issue #251) : pauses fixes avant la première
@@ -1710,10 +1792,11 @@ async function animerPoseTuiles(
   tuiAjoutees, tuilesDeplacees, plateauAvant, plateauApres, delaiEntreTuiles,
   premierePause = 200, finPause = 800, plafondBoucle = null,
 ) {
-  const etapes = [
-    ...tuilesDeplacees.map(t => ({ ...t, deplacee: true })),
-    ...tuiAjoutees.map(t => ({ ...t, deplacee: false })),
-  ];
+  const groupes = construireGroupesAnimationIA(
+    tuiAjoutees, tuilesDeplacees, plateauAvant, plateauApres);
+  const etapes = groupes.flatMap(g => g.etapes.map((e, i) => ({
+    ...e, debutGroupe: i === 0, idsGroupe: g.idsFinaux,
+  })));
   const idsAReveler = new Set(etapes.map(e => e.dict.id));
   const idsRevelees = new Set();
 
@@ -1724,6 +1807,13 @@ async function animerPoseTuiles(
     ? Math.round(delaiEntreTuiles * 1.4)
     : delaiEntreTuiles;
 
+  // Courte pause marquant le passage à la combinaison suivante (issue #294),
+  // en plus du délai normal entre deux tuiles — bornée pour rester courte et
+  // perceptible sans allonger sensiblement la durée totale du tour (prise en
+  // compte dans le plafond ci-dessous pour "Rapide").
+  const pauseCombinaison = Math.min(300, Math.max(60, Math.round(delaiEffectif * 0.5)));
+  const nbChangementsCombinaison = Math.max(0, groupes.length - 1);
+
   // Plafond de durée totale (issue #290, "Rapide" seule) : sans lui, un tour
   // de fin de partie posant beaucoup de tuiles reste proportionnellement
   // beaucoup plus long qu'un tour d'une ou deux tuiles, même en "Rapide".
@@ -1733,21 +1823,26 @@ async function animerPoseTuiles(
   if (plafondBoucle) {
     const DELAI_MIN_VISIBLE = 40;
     const nbIntervalles = Math.max(0, etapes.length - 1);
-    const dureeEstimee = premierePause + nbIntervalles * delaiEffectif;
+    const dureeEstimee = premierePause + nbIntervalles * delaiEffectif
+      + nbChangementsCombinaison * pauseCombinaison;
     if (nbIntervalles > 0 && dureeEstimee > plafondBoucle) {
       delaiEffectif = Math.max(
         DELAI_MIN_VISIBLE,
-        Math.round((plafondBoucle - premierePause) / nbIntervalles));
+        Math.round((plafondBoucle - premierePause
+          - nbChangementsCombinaison * pauseCombinaison) / nbIntervalles));
     }
   }
 
   plateauLocal = clone(plateauAvant || []).filter(c => c.length > 0);
+  idsComboEnConstructionIA = null;
   rafraichirPlateau();
 
   for (let i = 0; i < etapes.length; i++) {
+    const pauseTransition = (i > 0 && etapes[i].debutGroupe) ? pauseCombinaison : 0;
     await new Promise(r =>
-      setTimeout(r, i === 0 ? premierePause : delaiEffectif));
+      setTimeout(r, i === 0 ? premierePause : delaiEffectif + pauseTransition));
     idsRevelees.add(etapes[i].dict.id);
+    idsComboEnConstructionIA = etapes[i].idsGroupe;
 
     // Reconstruire progressivement le plateau visible à partir du plateau
     // final : tuiles non concernées par l'animation + tuiles déjà révélées.
@@ -1772,6 +1867,10 @@ async function animerPoseTuiles(
       });
     }, 50);
   }
+
+  // Fin de l'animation : plus aucune combinaison « en construction ».
+  idsComboEnConstructionIA = null;
+  rafraichirPlateau();
 
   // Attendre la fin de la dernière animation
   await new Promise(r => setTimeout(r, finPause));

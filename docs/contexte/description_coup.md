@@ -186,3 +186,23 @@ par CONTENU VISIBLE (aspect, identifiants ignorés) plutôt que par
 identifiant, pour des liserés vert/orange plus visibles dans l'overlay, et
 pour une légende illustrée par de vraies mini-tuiles. Voir CHANGELOG.md,
 issue #214.
+
+### 12septies. Rejeu animé combinaison par combinaison (issue #294)
+
+Le REJEU ANIMÉ (`animerPoseTuiles`, `jeu.js` — tuile par tuile, distinct du
+pas-à-pas ci-dessus et jamais lié à `description_coup.py`) regroupe
+désormais ses tuiles à animer par combinaison d'arrivée
+(`construireGroupesAnimationIA`) au lieu d'enchaîner deux blocs bruts
+« toutes les déplacées » puis « toutes les ajoutées », qui pouvait séparer
+dans le temps deux tuiles d'une même combinaison. Ordre dans une
+combinaison : valeur croissante (suite) ou couleur (`COULEURS_ORDRE`,
+groupe, joker en dernier) ; ordre entre combinaisons : celles qui
+complètent une combinaison déjà sur le tapis avant les toutes nouvelles,
+par index croissant du plateau d'arrivée dans les deux cas. Surlignage
+`.combi-ia-construction` (violet, `idsComboEnConstructionIA`) le temps de
+chaque combinaison + courte pause bornée (`pauseCombinaison`, ≤ 300 ms,
+intégrée au plafond `plafondBoucle` de "Rapide", #290) entre deux
+combinaisons. Le plateau final et la logique de jeu sont inchangés ; seul
+l'ordre visuel change. Tests : `tests/test_playwright_animation_par_
+combinaison.py` (coup réel `pas_a_pas_clara_tour45.json`, contenant des
+combinaisons mixtes déplacée+ajoutée). Voir CHANGELOG.md, issue #294.
