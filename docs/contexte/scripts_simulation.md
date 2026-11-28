@@ -184,3 +184,18 @@ temps par tour...) : voir le sous-paragraphe « Tournoi à quatre IA (#276,
 27/11/2026) » de `docs/contexte/niveaux_ia_calibrage.md`, section « Échelle
 calibrée ».
 
+## 11. Duplication entre ces scripts (PRO-014, issue #285)
+
+Le seul code réellement dupliqué entre `calibrer_echelle.py` et
+`tournoi_niveaux.py` était un petit bloc d'écriture atomique/lecture
+tolérante de fichiers JSON/JSONL de reprise (`_lire_enregistrements` et
+consorts) : factorisé dans `scripts/_jsonl_atomique.py`, importé par les
+deux (exception PRO-014 dans `.audit.json`). Les trois `jouer_un_tour`
+(`simulation_ia.py`, `tournoi_niveaux.py`, `comparer_niveaux_ia.py`) se
+ressemblent mais ont divergé VOLONTAIREMENT (signatures, mesure des temps,
+traitement des tuiles disparues, budget de temps) : ne jamais les fusionner,
+une fusion changerait ce que mesurent des campagnes déjà publiées. Les
+`main`/`_construire_parser`/`_executer`/`afficher_rapport` partagés par nom
+entre plusieurs scripts sont la structure normale d'un script, pas de la
+duplication.
+

@@ -10,6 +10,10 @@
     {
       "regle": "ARC-002",
       "raison": "2026-11-05 — api.py est le pont js_api de pywebview : il joue le rôle de contrôleur et accède volontairement à la persistance. Accepté tant que ce fichier reste le seul de src/rummikub/ui à le faire ; à revoir si une couche applicative dédiée est créée."
+    },
+    {
+      "regle": "PRO-014",
+      "raison": "2026-11-28 — les trois fonctions `jouer_un_tour` (scripts/simulation_ia.py, scripts/tournoi_niveaux.py, scripts/comparer_niveaux_ia.py) se ressemblent mais ont divergé volontairement (signatures, mesure des temps, traitement des tuiles disparues, budget de temps) : ne pas les fusionner, une fusion risquerait de changer ce que mesurent des campagnes déjà publiées. Le seul code réellement dupliqué (`_lire_enregistrements` et le petit module d'écriture atomique JSON/JSONL qui l'accompagnait) a été factorisé dans scripts/_jsonl_atomique.py (issue #285)."
     }
   ]
 }
