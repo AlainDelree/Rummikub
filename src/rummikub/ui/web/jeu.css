@@ -291,6 +291,19 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   to   { box-shadow: 0 0 12px rgba(239,68,68,0.8); }
 }
 
+/* Combinaison en cours de construction par l'animation du coup IA (issue
+   #294, rejeu en direct ET rejeu à la demande) : léger surlignage violet,
+   statique (pas de pulsation comme .combi-invalide, pour rester discret),
+   le temps que ses tuiles se posent — permet de suivre l'animation
+   combinaison par combinaison plutôt que tuile par tuile dans un ordre
+   imprévisible. Distincte des couleurs déjà utilisées (doré = tuile posée,
+   bleu = tuile déplacée, rouge = combinaison invalide). */
+.groupe-combinaison.combi-ia-construction {
+  border: 2px solid rgba(168,85,247,0.75);
+  background: rgba(168,85,247,0.12);
+  box-shadow: 0 0 10px rgba(168,85,247,0.4);
+}
+
 /* Zones d'extension aux extrémités des combinaisons du tapis */
 .zone-ext {
   width: 34px; height: 56px;
