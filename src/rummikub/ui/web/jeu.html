@@ -26,8 +26,17 @@
       <!-- Résumé écrit du dernier coup de l'IA (issue #189, suite de
            #144/#149) : phrase(s) en français calculées côté Python à partir
            du plateau avant/après (voir moteur/description_coup.py),
-           affichées telles quelles, sans jamais modifier l'état de la partie. -->
-      <div id="resume-coup-ia" class="resume-coup-ia"></div>
+           affichées telles quelles, sans jamais modifier l'état de la partie.
+           Bouton de fermeture (issue #287) : sur petit écran, un texte long
+           repousse le sac/la légende hors de vue ; le joueur peut le masquer,
+           il revient normalement au tour suivant de l'IA. -->
+      <div id="resume-coup-ia" class="resume-coup-ia" hidden>
+        <button type="button" id="btn-fermer-resume-coup-ia"
+                class="btn-fermer-resume-coup-ia"
+                aria-label="Masquer le texte du dernier coup de l'IA"
+                title="Masquer ce texte">×</button>
+        <div id="texte-resume-coup-ia" class="texte-resume-coup-ia"></div>
+      </div>
       <button type="button" id="btn-pas-a-pas-coup-ia"
               class="btn-pas-a-pas-coup-ia" disabled hidden>
         📋 Pas à pas

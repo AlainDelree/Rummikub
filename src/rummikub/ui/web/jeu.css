@@ -118,11 +118,33 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
 /* Résumé écrit du dernier coup de l'IA (issue #189) : juste sous le bouton
    de rejeu, lecture seule, texte calculé côté Python (moteur/description_
-   coup.py). Vide (donc invisible, pas de fond résiduel) tant qu'aucun coup
-   de pose n'a encore été joué ce tour-ci. */
-.resume-coup-ia { font-size: 0.74rem; line-height: 1.35; color: rgba(255,255,255,0.85);
-  padding: 0 2px; }
-.resume-coup-ia:empty { display: none; }
+   coup.py). Masqué (attribut "hidden", posé/levé en JS) tant qu'aucun coup
+   de pose n'a encore été joué ce tour-ci, ou après que le joueur l'ait
+   fermé (issue #287 : sur petit écran, un texte long repousse le sac de
+   pioche et la légende des pourtours hors de vue en bas du panneau
+   gauche). Hauteur bornée + défilement interne en complément (garde-fou
+   même sans action du joueur) ; priorité reste au bouton de fermeture. */
+.resume-coup-ia { position: relative; font-size: 0.74rem; line-height: 1.35;
+  color: rgba(255,255,255,0.85);
+  padding: 4px 22px 4px 2px;
+  background: rgba(255,255,255,0.06); border-radius: 6px; }
+.resume-coup-ia[hidden] { display: none; }
+.texte-resume-coup-ia { max-height: 160px; overflow-y: auto; }
+.btn-fermer-resume-coup-ia {
+  position: absolute; top: 2px; right: 2px;
+  width: 18px; height: 18px; line-height: 16px; text-align: center;
+  padding: 0; font-size: 0.95rem; font-weight: 700;
+  background: rgba(255,255,255,0.15); color: #fff;
+  border: none; border-radius: 50%; cursor: pointer;
+}
+.btn-fermer-resume-coup-ia:hover { background: rgba(255,255,255,0.3); }
+
+/* Petit écran (ordinateur portable, issue #287) : hauteur du texte encore
+   plus bornée pour que le sac de pioche et la légende restent accessibles
+   sans défilement excessif du panneau gauche. */
+@media (max-height: 700px) {
+  .texte-resume-coup-ia { max-height: 90px; }
+}
 
 /* Bouton « Pas à pas » (issue #189) : à côté du bouton de rejeu animé, ne
    s'affiche QUE si le dernier coup touche au moins 2 étapes distinctes

@@ -17,6 +17,9 @@ let tuilesOrigineTapis = [];  // ids des tuiles PRISES sur le tapis ce tour
 let trouJoker = null;         // { combo, pos } : trou laissé par un joker pris (guidage)
 let comboActive = null;       // index de la combo ciblée pour l'insertion, ou null (issue #47)
 let dernierClicChevalet = { id: null, temps: 0 }; // détection du double-clic
+// Texte du résumé de coup IA masqué par le joueur (issue #287), ou null si
+// rien n'est masqué — voir rafraichirBoutonRejouerIA().
+let resumeCoupIaTexteMasque = null;
 // Détection du double-clic sur une tuile du tapis (issue #103) : attachée à
 // TOUTE tuile manipulable, quel que soit le mode, elle compare l'id de la
 // tuile (donnée du modèle, pas la référence DOM — fiable même après un
@@ -735,7 +738,8 @@ function rafraichirBoutonRejouerIA() {
   if (!coup) {
     btn.disabled = true;
     btn.textContent = "▶ Dernier coup joué par l'ordinateur";
-    if (divResume) divResume.textContent = "";
+    if (divResume) divResume.hidden = true;
+    resumeCoupIaTexteMasque = null;
     if (btnPasAPas) { btnPasAPas.hidden = true; btnPasAPas.disabled = true; }
     return;
   }
@@ -758,7 +762,19 @@ function rafraichirBoutonRejouerIA() {
   // coup.py) au moment du coup, simplement affiché ici — absent pour une
   // pioche/un passage (rien à résumer), ou pour une partie reprise d'avant
   // #189 (champ "resume" alors absent du dict persisté).
-  if (divResume) divResume.textContent = (type === "pose" && coup.resume) || "";
+  // Masquage (issue #287) : identifié par le TEXTE du résumé (et non par
+  // l'identité de l'objet "coup", recréé à chaque rafraîchissement même
+  // sans nouveau coup de l'IA) — tant que le même texte est affiché, le
+  // masquage posé par le joueur reste actif ; un texte différent (nouveau
+  // coup de l'IA) le lève automatiquement.
+  const texteResume = (type === "pose" && coup.resume) || "";
+  const texteResumeEl = document.getElementById("texte-resume-coup-ia");
+  if (divResume && texteResumeEl) {
+    texteResumeEl.textContent = texteResume;
+    const masque = texteResume !== "" && texteResume === resumeCoupIaTexteMasque;
+    divResume.hidden = !texteResume || masque;
+    if (!texteResume) resumeCoupIaTexteMasque = null;
+  }
 
   // Bouton « Pas à pas » (issue #189/#191, critère revu #207) : visible dès
   // que le coup déplace au moins une tuile du plateau OU modifie au moins deux
@@ -2515,6 +2531,14 @@ function brancherEvenements() {
   document.getElementById("btn-annuler").addEventListener("click", onAnnuler);
   document.getElementById("btn-rejouer-coup-ia")
     .addEventListener("click", rejouerDernierCoupIA);
+  // Masquer le texte du résumé de coup IA (issue #287) : sur petit écran, il
+  // peut repousser le sac de pioche et la légende hors de vue.
+  document.getElementById("btn-fermer-resume-coup-ia")
+    .addEventListener("click", () => {
+      resumeCoupIaTexteMasque = document.getElementById("texte-resume-coup-ia")
+        .textContent;
+      document.getElementById("resume-coup-ia").hidden = true;
+    });
   document.getElementById("btn-pas-a-pas-coup-ia")
     .addEventListener("click", ouvrirPasAPas);
   document.getElementById("btn-pas-a-pas-suivant")
