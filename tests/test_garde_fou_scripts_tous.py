@@ -57,6 +57,7 @@ def test_inventaire_connu():
     l'inventaire a changé : à revérifier consciemment, pas en silence."""
     attendu = {
         "_campagne_186.py",
+        "_empreinte_refactor_ia.py",
         "calibrer_echelle.py",
         "calibrer_niveaux.py",
         "comparer_niveaux_ia.py",

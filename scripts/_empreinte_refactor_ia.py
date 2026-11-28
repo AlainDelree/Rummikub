@@ -36,8 +36,12 @@ logger = logging.getLogger(__name__)
 
 RACINE = Path(__file__).resolve().parent.parent
 SRC = RACINE / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+SCRIPTS = RACINE / "scripts"
+for _p in (SRC, SCRIPTS):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from _verif_solveur_exact import exiger_solveur_exact_ou_quitter
 
 from rummikub.config import NIVEAUX
 from rummikub.moteur.ia import jouer_niveau_bride
@@ -184,6 +188,8 @@ def main():
 
     if args.comparer:
         return comparer(*args.comparer)
+
+    exiger_solveur_exact_ou_quitter()
 
     niveaux = [n.strip() for n in args.niveaux.split(",") if n.strip()]
     graines = [int(g) for g in args.graines.split(",") if g.strip()]
