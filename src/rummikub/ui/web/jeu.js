@@ -69,6 +69,10 @@ let dezoomAutoActif = true;     // réglage "Dé-zoom automatique du tapis" (iss
 // à la partie en cours : une simple variable JS, naturellement remise à false à chaque
 // chargement de jeu.html (nouvelle partie ou reprise), sans persistance côté serveur.
 let zoomModifieManuellementCettePartie = false;
+// Outil de test « Main de l'IA » (issue #298) : replié par défaut, à
+// chaque chargement de jeu.html — pas de persistance, c'est un outil de
+// débogage ponctuel, pas une préférence durable.
+let panneauMainIAPlie = true;
 
 // Signatures (listes d'ids jointes par "|") des combinaisons signalées comme
 // invalides par le dernier contrôle serveur (Vérifier/Jouer) — issue #136.
@@ -271,8 +275,52 @@ function rafraichirTout() {
   rafraichirBoutons();
   rafraichirBoutonRejouerIA();
   mettreAJourSac((etat.pioche || []).length);
+  rafraichirPanneauMainIA();
   if (etat.manche_terminee) afficherFinDeManche();
   verifierAutoIA();
+}
+
+// Outil de test « Main de l'IA » (issue #298), jamais actif par défaut :
+// affiche le chevalet de chaque IA (nom + tuiles), en lecture seule (aucun
+// écouteur de clic/glisser posé sur ces tuiles — ne modifie jamais le jeu),
+// uniquement si etat.config.voir_main_ia est vrai (réglage caché, clé
+// config.json — voir reglages.py). Reconstruit à chaque appel, qu'il soit
+// pour l'instant plié ou déplié : se met donc à jour à chaque tour, comme
+// le reste de l'interface (appelé depuis rafraichirTout()).
+function rafraichirPanneauMainIA() {
+  const panneau = document.getElementById("panneau-main-ia");
+  if (!panneau || !etat) return;
+  const actif = !!(etat.config && etat.config.voir_main_ia);
+  panneau.hidden = !actif;
+  if (!actif) return;
+  const contenu = document.getElementById("contenu-main-ia");
+  contenu.innerHTML = "";
+  (etat.joueurs || []).filter((j) => j.est_ia).forEach((j) => {
+    const bloc = document.createElement("div");
+    bloc.className = "main-ia-bloc";
+    const nom = document.createElement("div");
+    nom.className = "main-ia-nom";
+    nom.textContent = j.nom;
+    bloc.appendChild(nom);
+    const tuiles = document.createElement("div");
+    tuiles.className = "main-ia-tuiles";
+    (j.chevalet || []).forEach((d) => {
+      tuiles.appendChild(creerTuileJeu(d.valeur, d.couleur, d.est_joker));
+    });
+    bloc.appendChild(tuiles);
+    contenu.appendChild(bloc);
+  });
+}
+
+// Plie/déplie le panneau « Main de l'IA » (issue #298), sans jamais toucher
+// à l'état de la partie — purement visuel.
+function basculerPanneauMainIA() {
+  panneauMainIAPlie = !panneauMainIAPlie;
+  document.getElementById("contenu-main-ia").hidden = panneauMainIAPlie;
+  document.getElementById("btn-plier-main-ia")
+    .setAttribute("aria-expanded", String(!panneauMainIAPlie));
+  document.getElementById("icone-plier-main-ia").textContent =
+    panneauMainIAPlie ? "▸" : "▾";
 }
 
 // Affiche « Manche N / M » dans la barre supérieure quand le match compte
@@ -2671,6 +2719,9 @@ function brancherEvenements() {
     });
   document.getElementById("btn-pas-a-pas-coup-ia")
     .addEventListener("click", ouvrirPasAPas);
+  // Outil de test « Main de l'IA » (issue #298) : plier/déplier le panneau.
+  document.getElementById("btn-plier-main-ia")
+    .addEventListener("click", basculerPanneauMainIA);
   document.getElementById("btn-pas-a-pas-suivant")
     .addEventListener("click", etapePasAPasSuivante);
   document.getElementById("btn-pas-a-pas-precedent")

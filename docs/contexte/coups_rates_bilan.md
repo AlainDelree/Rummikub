@@ -158,3 +158,42 @@ historique manquant est marqué « inconnu » (exclu du calcul), jamais
 supposé « non faite ». `scripts/verifier_cas_reference.py` vérifie/corrige
 le drapeau `mise_initiale_faite` figé dans les cas de référence existants.
 Voir CHANGELOG.md, issue #202.
+
+## 12. Voir la main de l'IA en jeu + rejeu direct d'un tour d'IA depuis le journal (issue #298)
+
+- **Option de test « voir la main de l'IA »** : réglage caché, jamais actif
+  par défaut, jamais réglable depuis l'interface — clé `voir_main_ia` de
+  `config.json` (même convention que `log_parties` ci-dessus : pas de case
+  dans les réglages, à ajouter à la main dans le fichier). Une fois à
+  `true`, un panneau replié par défaut apparaît en jeu dans le panneau
+  gauche, sous le sac de pioche et la légende (jamais avant eux dans le
+  flux — garantit qu'il ne peut jamais les repousser hors de vue, plié ou
+  déplié) : affiche le chevalet de CHAQUE IA (nommée si plusieurs), en
+  lecture seule (aucune tuile de ce panneau n'est cliquable/déplaçable),
+  mis à jour à chaque tour comme le reste de l'interface. Voir
+  `ui/web/jeu.html`/`jeu.css`/`jeu.js` (`rafraichirPanneauMainIA`,
+  `basculerPanneauMainIA`) et `ui/application.py` (propage la clé dans
+  `etat["config"]["voir_main_ia"]`, comme `mode_reorg`/`tri_auto`).
+- **Rejeu direct d'un tour d'IA depuis le journal** : avant cette issue,
+  retrouver le plateau et la main d'une IA juste AVANT un coup exigeait de
+  relire l'entrée PRÉCÉDENTE du même journal (son `plateau`/`mains_joueurs`,
+  déjà enregistrés comme état APRÈS cette entrée précédente) — la méthode
+  déjà utilisée par `coups_rates.py` (§11), mais qui échoue pour la toute
+  première action d'un fichier. Chaque entrée d'un tour d'IA (uniquement,
+  via `ui/api.py:jeu_ia_jouer`) porte donc désormais aussi, directement :
+  `plateau_avant` (plateau juste avant ce coup), `main_ia_avant` (chevalet
+  complet de cette IA juste avant ce coup) et `ids_tuiles_posees` (ids
+  réellement joués depuis ce chevalet, liste vide pour une pioche/passe).
+  Absentes (clés omises) pour un coup humain ou une `"annulation"` :
+  rétrocompatible, journaux antérieurs non affectés. Avec ces 3 champs, le
+  coup est rejouable depuis la SEULE entrée courante :
+  `moteur.partie.jouer_tour(etat_reconstruit_depuis(plateau_avant,
+  main_ia_avant), entree["ids_tuiles_posees"], entree["plateau"])` retombe
+  sur `entree["plateau"]` déjà enregistré (état après coup, inchangé). Voir
+  le docstring de `persistance/journal.py` pour le détail complet du
+  format.
+- Tests : `tests/test_journal_rejeu_ia.py` (présence/contenu exact pour une
+  pose et une pioche d'IA, absence pour un coup humain) ;
+  `tests/test_playwright_panneau_main_ia.py` (panneau absent par défaut,
+  présent si actif, repliable, chaque IA nommée, tuiles jamais
+  modifiables, ne masque jamais le sac ni la légende sur petit écran).

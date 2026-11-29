@@ -200,6 +200,11 @@ class Api:
             return {"ok": False, "erreur": "Pas le tour d'une IA"}
         backup_debut_tour(etat)
         plateau_avant = copy.deepcopy(etat["plateau"])
+        # Chevalet de l'IA avant sa décision (issue #298) : capturé ici, AVANT
+        # que jouer_tour() ne le mute en place, pour pouvoir l'enregistrer tel
+        # quel dans le journal (rejeu direct du coup, voir persistance/
+        # journal.py).
+        main_ia_avant = copy.deepcopy(etat["joueurs"][idx]["chevalet"])
         res_ia = jouer_ia(etat, idx)
         coup_joue = False
         type_reel = res_ia["action"]
@@ -289,13 +294,17 @@ class Api:
         # "passer") plutôt que ceux du journal.
         action_journal = {"piocher": "pioche", "passer": "passe"}.get(
             type_reel, type_reel)
-        nb_posees = len(res_ia.get("ids_tuiles") or []) if coup_joue else 0
+        ids_tuiles_posees = list(res_ia.get("ids_tuiles") or []) if coup_joue else []
+        nb_posees = len(ids_tuiles_posees)
         # Mécanisme décideur d'Expert (#211, 5bis) : présent seulement si l'IA
         # est Expert (``jouer_niveau_expert`` annote le coup), sinon ``None``
         # (clé omise du journal).
         logger_action(self._app.etat_jeu, action_journal, auteur_index=idx,
                      nb_tuiles_posees=nb_posees,
-                     solveur=res_ia.get("solveur"))
+                     solveur=res_ia.get("solveur"),
+                     plateau_avant=plateau_avant,
+                     main_ia_avant=main_ia_avant,
+                     ids_tuiles_posees=ids_tuiles_posees)
         return {"ok": True, "etat": self._app.etat_jeu}
 
     def jeu_retour_accueil(self):

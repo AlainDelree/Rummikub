@@ -146,6 +146,37 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   .texte-resume-coup-ia { max-height: 90px; }
 }
 
+/* Outil de test « Main de l'IA » (issue #298) : lecture seule, jamais actif
+   par défaut (réglage caché, clé "voir_main_ia" de config.json). Placé
+   APRÈS #compteur-pioche et #legende-couleurs dans le flux de
+   #colonne-gauche (voir jeu.html) : qu'il soit plié ou déplié, il ne peut
+   donc jamais les repousser hors de vue — seul lui-même (rien ne le suit)
+   serait tronqué par le défilement du panneau gauche sur petit écran. */
+.panneau-main-ia { width: 100%; margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.15); }
+.panneau-main-ia[hidden] { display: none; }
+.btn-plier-main-ia {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.74rem; background: rgba(255,255,255,0.1); color: #fff;
+  border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.btn-plier-main-ia:hover { background: rgba(255,255,255,0.18); }
+/* Hauteur bornée + défilement interne (même garde-fou que .texte-resume-
+   coup-ia, issue #287) : plusieurs IA à main pleine ne peuvent pas, même
+   dépliées, faire déborder #colonne-gauche au-delà de ce panneau. */
+.contenu-main-ia { max-height: 200px; overflow-y: auto; margin-top: 6px; }
+.contenu-main-ia[hidden] { display: none; }
+.main-ia-bloc { margin-bottom: 8px; }
+.main-ia-bloc:last-child { margin-bottom: 0; }
+.main-ia-nom { font-size: 0.7rem; font-weight: 600;
+  color: rgba(255,255,255,0.75); margin-bottom: 4px; }
+.main-ia-tuiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.main-ia-tuiles .tuile-jeu { --tw: 26px; cursor: default; }
+
+@media (max-height: 700px) {
+  .contenu-main-ia { max-height: 120px; }
+}
+
 /* Bouton « Pas à pas » (issue #189) : à côté du bouton de rejeu animé, ne
    s'affiche QUE si le dernier coup touche au moins 2 étapes distinctes
    (voir rafraichirBoutonRejouerIA) — jamais déclenché par le bouton de rejeu

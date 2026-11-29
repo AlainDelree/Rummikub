@@ -53,6 +53,26 @@
       </div>
       <div id="compteur-pioche"></div>
       <div id="legende-couleurs"></div>
+
+      <!-- Outil de test (issue #298), jamais actif par défaut : affiche le
+           chevalet de chaque IA en lecture seule, pour comprendre ses coups
+           (clé "voir_main_ia" de config.json — aucune case dans les
+           réglages, par cohérence avec "log_parties", voir reglages.py).
+           Repliable (replié par défaut) et placé APRÈS le sac de pioche et
+           la légende ci-dessus dans le flux de #colonne-gauche : qu'il soit
+           plié ou déplié, il ne peut donc jamais les repousser hors de vue
+           — seul lui-même serait tronqué par le défilement sur petit
+           écran. Les tuiles affichées ne reçoivent aucun écouteur de
+           clic/glisser : purement informatif, jamais modifiable. -->
+      <div id="panneau-main-ia" class="panneau-main-ia" hidden>
+        <button type="button" id="btn-plier-main-ia" class="btn-plier-main-ia"
+                aria-expanded="false"
+                title="Afficher/masquer la main de l'IA (outil de test)">
+          <span>🧪 Main de l'IA (test)</span>
+          <span id="icone-plier-main-ia" aria-hidden="true">▸</span>
+        </button>
+        <div id="contenu-main-ia" class="contenu-main-ia" hidden></div>
+      </div>
     </div>
 
     <!-- Colonne droite : plateau + zone de travail -->

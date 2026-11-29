@@ -20,6 +20,12 @@ DEFAUTS = {
     "ia_auto": False,       # si True, le tour de l'IA se joue seul (sans clic sur "Jouer")
     "mode_reorg": "clic",   # "clic" (appui long + clic) ou "drag" (glisser-déposer)
     "log_parties": False,   # journal de partie (débogage) : voir config.LOG_PARTIES
+    # Outil de test (issue #298), jamais visible ni réglable par un joueur
+    # ordinaire : si True, affiche en jeu le chevalet de chaque IA (lecture
+    # seule). Comme log_parties, pas de case dans les réglages : clé à
+    # ajouter à la main dans config.json — voir docs/contexte/
+    # coups_rates_bilan.md.
+    "voir_main_ia": False,
     "tri_auto": False,      # case "Tri automatique" du chevalet (issue #126/#130)
     "dezoom_auto": True,    # dé-zoom automatique du tapis s'il déborde (issue #104/#135)
 }

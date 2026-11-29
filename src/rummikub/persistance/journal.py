@@ -57,6 +57,29 @@ existants (mains, plateau, pioche...) :
     antérieure DANS LE MÊME FICHIER — un fichier de reprise ne voit pas les
     poses faites avant la fermeture du jeu.
 
+Rejeu direct d'un tour d'IA (issue #298) : SANS les trois champs ci-dessous,
+retrouver le plateau et la main d'avant un coup d'IA demande de relire
+l'entrée PRÉCÉDENTE du même journal (son ``plateau``/``mains_joueurs``, déjà
+enregistrés comme état APRÈS cette action précédente, donc identiques à
+l'état AVANT l'action courante) — c'est déjà ce que fait
+``persistance/coups_rates.py``, mais cette méthode échoue pour la toute
+première action d'un fichier (aucune entrée précédente) et oblige à
+toujours manipuler deux entrées à la fois. Pour un tour d'IA
+(``ui/api.py:jeu_ia_jouer``) uniquement, l'entrée porte donc en plus,
+directement :
+    ``plateau_avant`` : le plateau tel qu'il était juste AVANT ce coup.
+    ``main_ia_avant`` : le chevalet complet de cette IA juste AVANT ce coup.
+    ``ids_tuiles_posees`` : ids des tuiles de ce chevalet effectivement
+    jouées (liste vide pour une pioche/passe) — identique à
+    ``res_ia["ids_tuiles"]`` côté ``moteur/ia.py``.
+Avec ces trois champs, le coup est entièrement rejouable à partir de la
+SEULE entrée courante : ``moteur.partie.jouer_tour(etat_reconstruit,
+entree["ids_tuiles_posees"], entree["plateau"])`` part de
+``plateau_avant``/``main_ia_avant`` et retombe sur ``entree["plateau"]``
+(déjà enregistré, état après coup). Absents (clés omises) pour un coup
+humain ou une ``"annulation"`` : rétrocompatible, journaux antérieurs non
+affectés.
+
 Une partie dont la DERNIÈRE action enregistrée n'a pas ``termine: True`` a été
 abandonnée en cours (ou est toujours en cours) : ``persistance/bilan.py``
 l'exclut du bilan sur ce seul critère. Les fichiers écrits par une version
@@ -158,7 +181,9 @@ def _creer_journal(etat: dict) -> dict:
 
 def logger_action(etat: dict, action: str, *,
                    auteur_index: int = None, nb_tuiles_posees: int = 0,
-                   nb_tuiles_deplacees: int = 0, solveur: str = None) -> None:
+                   nb_tuiles_deplacees: int = 0, solveur: str = None,
+                   plateau_avant: list = None, main_ia_avant: list = None,
+                   ids_tuiles_posees: list = None) -> None:
     """Enregistre une action de jeu dans le journal de la partie courante.
 
     ``action`` : type de décision prise (``"pose"``, ``"pioche"``, ``"passe"``
@@ -179,6 +204,11 @@ def logger_action(etat: dict, action: str, *,
     ``moteur/ia.LIBELLES_SOLVEUR``). ``None`` (défaut) pour les humains et les
     autres niveaux d'IA ; **clé omise** du journal dans ce cas (rétrocompatible :
     les journaux antérieurs n'ont pas cette clé).
+    ``plateau_avant``/``main_ia_avant``/``ids_tuiles_posees`` (issue #298) :
+    uniquement pour un tour d'IA (``ui/api.py:jeu_ia_jouer``), voir le
+    docstring du module — rendent ce seul coup entièrement rejouable sans
+    avoir à relire l'entrée précédente. ``None`` (défaut) sinon ; **clé
+    omise** du journal dans ce cas.
 
     No-op immédiat si ``config.LOG_PARTIES`` est ``False``. Toute erreur d'écriture
     est silencieusement ignorée : le journal ne doit jamais interrompre le jeu.
@@ -229,6 +259,16 @@ def logger_action(etat: dict, action: str, *,
         # coup d'Expert, pour lequel elle indique le mécanisme décideur.
         if solveur is not None:
             entree["solveur"] = solveur
+        # Clés facultatives et rétrocompatibles (issue #298) : omises sauf
+        # pour un tour d'IA, pour lequel elles rendent ce seul coup
+        # entièrement rejouable sans relire l'entrée précédente (voir le
+        # docstring du module).
+        if plateau_avant is not None:
+            entree["plateau_avant"] = plateau_avant
+        if main_ia_avant is not None:
+            entree["main_ia_avant"] = main_ia_avant
+        if ids_tuiles_posees is not None:
+            entree["ids_tuiles_posees"] = ids_tuiles_posees
         journal["data"]["actions"].append(entree)
         with open(journal["chemin"], "w", encoding="utf-8") as f:
             json.dump(journal["data"], f, ensure_ascii=False, indent=2)
