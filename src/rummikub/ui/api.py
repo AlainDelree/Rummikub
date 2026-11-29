@@ -223,6 +223,12 @@ class Api:
             res = piocher(etat)
         else:
             res = passer_tour(etat)
+        # ids des tuiles de main_ia_avant réellement jouées ce tour (liste
+        # vide pour une pioche/passe) — calculé ici (avant la construction du
+        # journal plus bas) pour pouvoir aussi l'exposer dans dernier_coup_ia
+        # (issue #299 : permet aux boutons Copier/Signaler du pas-à-pas de
+        # retrouver les tuiles posées sans relire le journal).
+        ids_tuiles_posees = list(res_ia.get("ids_tuiles") or []) if coup_joue else []
         # Mémorise le TOUT DERNIER coup de l'IA (pose, pioche ou passe) pour
         # permettre son rejeu/affichage à la demande (issue #144, corrigé en
         # #157 : avant ce correctif, seule une pose écrasait ce champ, si bien
@@ -232,8 +238,15 @@ class Api:
             "type": type_reel,
             "joueur_index": idx,
             "nom": etat["joueurs"][idx]["nom"],
+            "niveau": etat["joueurs"][idx].get("niveau"),
             "plateau_avant": plateau_avant,
             "plateau_apres": plateau_apres,
+            # Chevalet d'avant-coup + tuiles réellement posées (issue #299) :
+            # déjà disponibles ici (voir main_ia_avant plus haut), exposés
+            # pour que le rejeu pas-à-pas n'ait jamais à relire le journal
+            # (qui peut d'ailleurs être désactivé, voir config.LOG_PARTIES).
+            "main_ia_avant": main_ia_avant,
+            "ids_tuiles_posees": ids_tuiles_posees,
         }
         if type_reel == "pose":
             # Résumé écrit + étapes du rejeu pas-à-pas (issue #189, suite de
@@ -294,7 +307,6 @@ class Api:
         # "passer") plutôt que ceux du journal.
         action_journal = {"piocher": "pioche", "passer": "passe"}.get(
             type_reel, type_reel)
-        ids_tuiles_posees = list(res_ia.get("ids_tuiles") or []) if coup_joue else []
         nb_posees = len(ids_tuiles_posees)
         # Mécanisme décideur d'Expert (#211, 5bis) : présent seulement si l'IA
         # est Expert (``jouer_niveau_expert`` annote le coup), sinon ``None``
@@ -310,3 +322,27 @@ class Api:
     def jeu_retour_accueil(self):
         self._differer_navigation(lambda: self._app.naviguer_vers_accueil())
         return {"ok": True}
+
+    def jeu_signaler_coup(self):
+        """Bouton « Signaler ce coup » du rejeu pas-à-pas (issue #299) :
+        outil de test, jamais accessible à un joueur ordinaire. Le bouton
+        n'est affiché côté JS que si la clé "outils_signalement" de
+        config.json est active (voir reglages.py) ; re-vérifiée ici au cas
+        où la méthode serait appelée directement (ex. console de débogage).
+        Ajoute le dernier coup de l'IA mémorisé (``etat["dernier_coup_ia"]``)
+        au fichier dédié ``RACINE_DATA/signalements_coups_ia.jsonl`` (voir
+        persistance/signalements.py), sans jamais modifier la partie."""
+        if not Reglages.charger().get("outils_signalement"):
+            return {"ok": False,
+                    "erreur": 'Outil désactivé (clé "outils_signalement" '
+                               "absente ou fausse de la configuration)"}
+        etat = self._app.etat_jeu
+        coup = etat.get("dernier_coup_ia") if etat else None
+        if not coup or coup.get("type") != "pose":
+            return {"ok": False, "erreur": "Aucun coup de l'IA à signaler"}
+        from rummikub.persistance.signalements import enregistrer_signalement
+        try:
+            chemin = enregistrer_signalement(etat, coup)
+        except OSError as exc:
+            return {"ok": False, "erreur": f"Écriture impossible : {exc}"}
+        return {"ok": True, "chemin": str(chemin)}

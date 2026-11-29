@@ -129,7 +129,14 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   padding: 4px 22px 4px 2px;
   background: rgba(255,255,255,0.06); border-radius: 6px; }
 .resume-coup-ia[hidden] { display: none; }
-.texte-resume-coup-ia { max-height: 160px; overflow-y: auto; }
+/* Sélectionnable/copiable à la souris (clic droit ou Ctrl+C, issue #299,
+   point 2bis) : rien dans ce fichier ne mettait "user-select: none" sur ce
+   texte précis, mais ce n'était affirmé nulle part explicitement non plus —
+   posé ici en toutes lettres pour ne jamais dépendre d'une règle future plus
+   générale (ex. sur .resume-coup-ia ou un ancêtre) qui le désactiverait sans
+   le viser. */
+.texte-resume-coup-ia { max-height: 160px; overflow-y: auto;
+  user-select: text; cursor: text; }
 .btn-fermer-resume-coup-ia {
   position: absolute; top: 2px; right: 2px;
   width: 18px; height: 18px; line-height: 16px; text-align: center;
@@ -837,6 +844,21 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   transition: background 0.15s;
 }
 .btn-secondaire:hover { background: #f0f0f0; }
+
+/* Outils de signalement (issue #299) : outils de TEST, délibérément discrets
+   (petits, gris neutre) — à distinguer visuellement des vrais boutons d'action
+   du pas-à-pas ci-dessus. Masqués par défaut (attribut "hidden", levé en JS
+   seulement si etat.config.outils_signalement est vrai). */
+.outils-signalement-coup-ia { display: flex; gap: 8px; margin-bottom: 10px;
+  flex-wrap: wrap; justify-content: center; }
+.outils-signalement-coup-ia[hidden] { display: none; }
+.btn-outil-signalement {
+  padding: 5px 10px; background: #f3f3f3; color: var(--couleur-texte);
+  border: 1px solid var(--couleur-bordure); border-radius: 5px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-outil-signalement:hover { background: #e4e4e4; }
 
 /* Animation de victoire (issue #141) : feu d'artifice derrière la carte du
    classement final. Chaque particule jaillit de son bouquet d'origine selon

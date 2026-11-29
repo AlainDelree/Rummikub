@@ -86,6 +86,10 @@ class ApplicationRummikub:
         # Outil de test (issue #298) : affiche le chevalet de chaque IA en
         # jeu, en lecture seule. Réglage caché, jamais actif par défaut.
         self.etat_jeu["config"]["voir_main_ia"] = bool(cfg_nouvelle.get("voir_main_ia", False))
+        # Outil de test (issue #299), distinct de "voir_main_ia" : affiche les
+        # boutons « Copier le coup »/« Signaler ce coup » dans le pas-à-pas.
+        self.etat_jeu["config"]["outils_signalement"] = \
+            bool(cfg_nouvelle.get("outils_signalement", False))
         backup_debut_tour(self.etat_jeu)
         self._window.load_url(str(_WEB / "jeu.html"))
 
@@ -106,6 +110,8 @@ class ApplicationRummikub:
         self.etat_jeu["config"]["dezoom_auto"] = bool(cfg.get("dezoom_auto", True))
         self.etat_jeu["config"]["vitesse_rejeu_ia"] = cfg.get("vitesse_rejeu_ia", "Moyenne")
         self.etat_jeu["config"]["voir_main_ia"] = bool(cfg.get("voir_main_ia", False))
+        self.etat_jeu["config"]["outils_signalement"] = \
+            bool(cfg.get("outils_signalement", False))
         backup_debut_tour(self.etat_jeu)
         self._window.load_url(str(_WEB / "jeu.html"))
 

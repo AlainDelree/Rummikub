@@ -42,7 +42,7 @@ description_coup) ; `persistance/` = SQLite + journal/bilan/coups_rates ;
 - `solveur_expert.md` — réarrangement global (Expert) : avant `solveur.py`.
 - `solveur_verification_exacte.md` — solveur exact, vérif bibliothèque, limites calcul : avant `solveur_exact.py`.
 - `ia_anti_don_joker.md` — règle anti-don de joker (Interm./Avancé/Expert) : avant d'y toucher.
-- `coups_rates_bilan.md` — journal, bilan par niveau, coups ratés IA : avant `journal.py`/`bilan.py`/`coups_rates.py`.
+- `coups_rates_bilan.md` — journal, bilan par niveau, coups ratés IA, signalements manuels : avant `journal.py`/`bilan.py`/`coups_rates.py`/`signalements.py`.
 - `description_coup.md` — résumé + pas-à-pas d'un coup IA : avant `description_coup.py`.
 - `scripts_simulation.md` — scripts simulation IA vs IA : avant `simulation_ia.py`/`comparer_niveaux_ia.py`.
 - `niveaux_ia_calibrage.md` — échelle des 5 niveaux IA + calibrage : avant `niveaux.py`.

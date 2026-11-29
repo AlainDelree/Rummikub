@@ -237,6 +237,22 @@
         <div id="legende-pas-a-pas" class="legende-pas-a-pas"></div>
       </div>
 
+      <!-- Outils de signalement (issue #299), outils de TEST jamais visibles
+           pour un joueur ordinaire : affichés seulement si la clé
+           "outils_signalement" de config.json est active (voir
+           reglages.py — distincte de "voir_main_ia", à ajouter à la main
+           dans le fichier, aucune case dans les réglages). Permettent de
+           transmettre la position exacte d'un coup de l'IA sans capture
+           d'écran, sans jamais modifier le jeu ni le pas-à-pas. -->
+      <div id="outils-signalement-coup-ia" class="outils-signalement-coup-ia" hidden>
+        <button type="button" id="btn-copier-coup-ia" class="btn-outil-signalement">
+          📋 Copier le coup
+        </button>
+        <button type="button" id="btn-signaler-coup-ia" class="btn-outil-signalement">
+          🚩 Signaler ce coup
+        </button>
+      </div>
+
       <button type="button" id="btn-pas-a-pas-quitter" class="btn-secondaire btn-pas-a-pas-quitter">
         Quitter le pas à pas
       </button>

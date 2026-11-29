@@ -840,10 +840,21 @@ function rafraichirBoutonRejouerIA() {
   // combinaisons (défaites/modifiées, échanges de tuiles identiques ignorés).
   // Un coup qui ne fait qu'ajouter des tuiles de la main à une seule
   // combinaison, ou en créer, reste sans bouton (seul le rejeu animé).
+  const afficherPasAPas = type === "pose" && coupMeriteePasAPas(coup);
   if (btnPasAPas) {
-    const afficher = type === "pose" && coupMeriteePasAPas(coup);
-    btnPasAPas.hidden = !afficher;
-    btnPasAPas.disabled = !afficher;
+    btnPasAPas.hidden = !afficherPasAPas;
+    btnPasAPas.disabled = !afficherPasAPas;
+  }
+
+  // Outils de signalement (issue #299), outils de TEST jamais visibles pour
+  // un joueur ordinaire : affichés seulement si etat.config.outils_signalement
+  // est vrai (réglage caché, clé config.json distincte de "voir_main_ia" —
+  // voir reglages.py) ET que le bouton « Pas à pas » lui-même est affiché
+  // (ces outils vivent à l'intérieur de son overlay, voir jeu.html).
+  const divOutils = document.getElementById("outils-signalement-coup-ia");
+  if (divOutils) {
+    divOutils.hidden = !(afficherPasAPas &&
+      !!(etat.config && etat.config.outils_signalement));
   }
 }
 
@@ -2534,6 +2545,117 @@ function etapePasAPasPrecedente() {
   }
 }
 
+// ============================================== outils de signalement (#299)
+// Une lettre par couleur, devant la valeur (ex. "R7" = 7 rouge) ; un joker
+// est toujours noté "J" SEUL, sans valeur — jamais confondu avec "J" + un
+// chiffre, qui désigne une tuile jaune (voir la ligne de légende en tête du
+// texte copié, construireTexteCopieCoupIA).
+const LETTRE_COULEUR_SIGNALEMENT = { rouge: "R", bleu: "B", jaune: "J", noir: "N" };
+
+function abregeTuileSignalement(t) {
+  if (!t) return "?";
+  if (t.est_joker) return "J";
+  return (LETTRE_COULEUR_SIGNALEMENT[t.couleur] || "?") + t.valeur;
+}
+
+function abregeComboSignalement(tuiles) {
+  return (tuiles || []).map(abregeTuileSignalement).join(" ");
+}
+
+// Construit le texte humainement lisible copié par « Copier le coup »
+// (issue #299, point 1) : légende des abréviations, nom/niveau de l'IA,
+// tapis avant le coup (une combinaison par ligne), main de l'IA avant le
+// coup, tuiles posées, tapis après le coup, nombre d'étapes du pas-à-pas.
+// N'altère jamais `coup` ni l'état de la partie.
+function construireTexteCopieCoupIA(coup) {
+  const lignes = [];
+  lignes.push("Légende : R=rouge, B=bleu, J=jaune, N=noir (lettre+valeur, " +
+    "ex. R7 = 7 rouge) ; J seul = joker.");
+  lignes.push("");
+  lignes.push("IA : " + (coup.nom || "l'ordinateur") +
+    (coup.niveau ? " (" + coup.niveau + ")" : ""));
+  lignes.push("");
+  lignes.push("Tapis avant le coup :");
+  const plateauAvant = coup.plateau_avant || [];
+  if (plateauAvant.length) {
+    plateauAvant.forEach((combo) => lignes.push("  " + abregeComboSignalement(combo)));
+  } else {
+    lignes.push("  (vide)");
+  }
+  lignes.push("");
+  const mainAvant = coup.main_ia_avant || [];
+  lignes.push("Main de l'IA avant le coup : " +
+    (mainAvant.length ? abregeComboSignalement(mainAvant) : "(inconnue)"));
+  lignes.push("");
+  const idsPosees = new Set(coup.ids_tuiles_posees || []);
+  const tuilesPosees = mainAvant.filter((t) => idsPosees.has(t.id));
+  lignes.push("Tuiles posées : " +
+    (tuilesPosees.length ? abregeComboSignalement(tuilesPosees) : "(aucune)"));
+  lignes.push("");
+  lignes.push("Tapis après le coup :");
+  (coup.plateau_apres || []).forEach((combo) => lignes.push("  " + abregeComboSignalement(combo)));
+  lignes.push("");
+  lignes.push("Nombre d'étapes du pas-à-pas : " + ((coup.etapes || []).length));
+  return lignes.join("\n");
+}
+
+// Copie `texte` dans le presse-papiers : API moderne en priorité, repli
+// document.execCommand("copy") sinon (certaines WebView embarquées par
+// pywebview peuvent ne pas exposer navigator.clipboard — voir le rapport de
+// l'issue #299 pour ce qui a pu être vérifié ou non en conditions réelles).
+function copierTexteDansPressePapiers(texte) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(texte);
+  }
+  return new Promise((resolve, reject) => {
+    try {
+      const zone = document.createElement("textarea");
+      zone.value = texte;
+      zone.style.position = "fixed";
+      zone.style.opacity = "0";
+      document.body.appendChild(zone);
+      zone.focus();
+      zone.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(zone);
+      if (ok) resolve(); else reject(new Error("execCommand copy a échoué"));
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+// Bouton « Copier le coup » (issue #299) : place le texte du coup
+// actuellement affiché dans le pas-à-pas dans le presse-papiers. Lecture
+// seule : ne modifie jamais la partie ni le pas-à-pas.
+function copierCoupIA() {
+  const coup = coupPasAPasActuel || etat.dernier_coup_ia;
+  if (!coup) return;
+  const texte = construireTexteCopieCoupIA(coup);
+  copierTexteDansPressePapiers(texte).then(() => {
+    toast("Coup copié dans le presse-papiers", "succes");
+  }).catch(() => {
+    toast("Copie dans le presse-papiers impossible", "erreur");
+  });
+}
+
+// Bouton « Signaler ce coup » (issue #299) : enregistre le coup affiché dans
+// le fichier dédié côté Python (voir ui/api.py:jeu_signaler_coup et
+// persistance/signalements.py). Lecture seule côté jeu : ne modifie jamais
+// la partie ni le pas-à-pas.
+function signalerCoupIA() {
+  if (!window.pywebview || !window.pywebview.api ||
+      !window.pywebview.api.jeu_signaler_coup) return;
+  window.pywebview.api.jeu_signaler_coup().then((res) => {
+    if (res && res.ok) {
+      toast("Coup signalé (" + res.chemin + ")", "succes");
+    } else {
+      toast("Signalement impossible" +
+        ((res && res.erreur) ? " : " + res.erreur : ""), "erreur");
+    }
+  }).catch((e) => toast("Erreur : " + e, "erreur"));
+}
+
 // ------------------------------------------------------------ fin de manche
 // Dispatcher appelé à chaque fin de manche : si c'est aussi la dernière
 // manche de la partie, le message de fin de manche serait redondant avec le
@@ -2732,6 +2854,12 @@ function brancherEvenements() {
     .addEventListener("click", basculerDetaillerPasAPas);
   document.getElementById("btn-pas-a-pas-comparaison")
     .addEventListener("click", basculerComparaisonPasAPas);
+  // Outils de signalement (issue #299), outils de test cachés par défaut
+  // (voir rafraichirBoutonRejouerIA).
+  document.getElementById("btn-copier-coup-ia")
+    .addEventListener("click", copierCoupIA);
+  document.getElementById("btn-signaler-coup-ia")
+    .addEventListener("click", signalerCoupIA);
   document.getElementById("btn-verifier-calc").addEventListener("click", onVerifierCalc);
   document.getElementById("btn-jouer").addEventListener("click", onJouer);
   // Le bouton #btn-piocher (fusion Piocher/Passer) reçoit son écouteur

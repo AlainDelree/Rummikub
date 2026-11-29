@@ -197,3 +197,42 @@ Voir CHANGELOG.md, issue #202.
   `tests/test_playwright_panneau_main_ia.py` (panneau absent par défaut,
   présent si actif, repliable, chaque IA nommée, tuiles jamais
   modifiables, ne masque jamais le sac ni la légende sur petit écran).
+
+## 13. Signalement manuel d'un coup de l'IA (issue #299)
+
+- **Option de test « outils de signalement »** : réglage caché, jamais actif
+  par défaut, jamais réglable depuis l'interface — clé `outils_signalement`
+  de `config.json` (même convention que `log_parties`/`voir_main_ia` : pas
+  de case dans les réglages, à ajouter à la main dans le fichier). **Clé
+  DISTINCTE de `voir_main_ia`** (§12) : activer l'une n'active jamais
+  l'autre — `voir_main_ia` révèle la main de l'IA et ne doit jamais être
+  activée chez quelqu'un qui joue pour de vrai, alors que
+  `outils_signalement` n'affiche que deux boutons supplémentaires dans le
+  rejeu pas-à-pas (voir `description_coup.md` §12octies). Pour l'activer à
+  la main : éditer `config.json` (à la racine du dépôt en développement,
+  sinon le dossier de données utilisateur — `~/.local/share/rummikub/
+  config.json` ou `$XDG_DATA_HOME/rummikub/config.json` sous Linux,
+  `%APPDATA%\Rummikub\config.json` sous Windows, voir `config.py` et le
+  README « Données personnelles ») et y ajouter
+  `"outils_signalement": true` (le fichier peut ne pas exister encore : le
+  créer avec juste `{"outils_signalement": true}` suffit, les autres
+  réglages reprennent leurs valeurs par défaut).
+- **Fichier de signalements** (`persistance/signalements.py`) : le bouton
+  « Signaler ce coup » (voir `description_coup.md` §12octies) ajoute une
+  ligne JSON à `RACINE_DATA/signalements_coups_ia.jsonl` (format **JSON
+  Lines**, un objet par ligne) — à côté du dossier `logs_parties` du
+  journal (§10), donc dans le même dossier de données utilisateur aussi
+  bien sous Linux que sous Windows. Aucune rotation : le fichier peut
+  grossir sans borne, chaque ligne restant courte. Une ligne porte `date`,
+  `partie_id`, `nom_ia`/`niveau_ia`, `plateau_avant`/`plateau_apres`,
+  `main_ia_avant`, `tuiles_posees` (tuiles dict, pas seulement des ids) et
+  `nb_etapes_pas_a_pas`. Pensé pour être relu plus tard par un
+  convertisseur (pas écrit par cette issue) qui en ferait un cas de test
+  pour le catalogue de `docs/contexte/ia_perturbation_tapis.md` (issue
+  #295) — voir le docstring du module pour le détail complet.
+- Tests : `tests/test_signalement_coup_ia.py` (nouveaux champs de
+  `dernier_coup_ia`, refus si l'option est désactivée ou s'il n'y a aucun
+  coup de pose, enregistrement JSONL valide et cumulatif) ;
+  `tests/test_playwright_outils_signalement.py` (boutons absents par
+  défaut, texte copié complet sur un coup réel du moteur, signalement
+  mocké, aucune altération du pas-à-pas).

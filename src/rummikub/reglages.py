@@ -26,6 +26,14 @@ DEFAUTS = {
     # ajouter à la main dans config.json — voir docs/contexte/
     # coups_rates_bilan.md.
     "voir_main_ia": False,
+    # Outil de test (issue #299), distinct de "voir_main_ia" ci-dessus (une
+    # partie en conditions réelles ne doit JAMAIS activer "voir_main_ia", qui
+    # révèle la main de l'IA ; activer l'un n'active jamais l'autre) : si
+    # True, affiche dans le rejeu pas-à-pas d'un coup de l'IA les boutons
+    # « Copier le coup »/« Signaler ce coup » (voir ui/web/jeu.js). Jamais de
+    # case dans les réglages : clé à ajouter à la main dans config.json —
+    # voir docs/contexte/coups_rates_bilan.md.
+    "outils_signalement": False,
     "tri_auto": False,      # case "Tri automatique" du chevalet (issue #126/#130)
     "dezoom_auto": True,    # dé-zoom automatique du tapis s'il déborde (issue #104/#135)
 }

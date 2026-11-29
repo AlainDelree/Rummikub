@@ -206,3 +206,49 @@ combinaisons. Le plateau final et la logique de jeu sont inchangés ; seul
 l'ordre visuel change. Tests : `tests/test_playwright_animation_par_
 combinaison.py` (coup réel `pas_a_pas_clara_tour45.json`, contenant des
 combinaisons mixtes déplacée+ajoutée). Voir CHANGELOG.md, issue #294.
+
+### 12octies. Boutons « Copier le coup »/« Signaler ce coup » (issue #299)
+
+Outils de TEST à l'intérieur de l'overlay pas-à-pas (`#outils-signalement-
+coup-ia`, sous la légende de la vue comparaison, avant « Quitter le pas à
+pas »), jamais visibles pour un joueur ordinaire : masqués par défaut, levés
+en JS seulement si `etat.config.outils_signalement` est vrai (clé
+`config.json`, même convention que `voir_main_ia` — réglage DISTINCT,
+voir `docs/contexte/coups_rates_bilan.md` §13 pour le format écrit par
+« Signaler »). `ui/api.py:jeu_ia_jouer` expose désormais aussi, directement
+dans `etat["dernier_coup_ia"]` : `main_ia_avant` (chevalet de l'IA juste
+avant son coup), `ids_tuiles_posees` et `niveau` — déjà calculés pour le
+journal (#298) mais jusqu'ici non exposés côté pas-à-pas.
+
+- **« Copier le coup »** (`copierCoupIA`/`construireTexteCopieCoupIA`,
+  `jeu.js`) : place dans le presse-papiers (API `navigator.clipboard`, repli
+  `document.execCommand("copy")` via une zone de texte invisible si
+  l'API moderne est absente) un texte avec une ligne de légende (une lettre
+  par couleur devant la valeur, ex. `R7` = 7 rouge ; `J` SEUL = joker, jamais
+  confondu avec `J5` = 5 jaune), le nom/niveau de l'IA, le tapis avant (une
+  combinaison par ligne), la main avant, les tuiles posées, le tapis après,
+  et le nombre d'étapes du pas-à-pas. Toast de confirmation (`toast(...,
+  "succes")`).
+- **« Signaler ce coup »** (`signalerCoupIA`, `jeu.js` →
+  `ui/api.py:jeu_signaler_coup` → `persistance/signalements.py`) : écrit le
+  même contenu, sous forme structurée, dans un fichier dédié du dossier de
+  données utilisateur (voir §13 de `coups_rates_bilan.md`). Toast indiquant
+  le chemin écrit, ou l'erreur.
+- Les deux boutons sont purement en LECTURE : aucun des deux ne touche à
+  `etapesPasAPasActuelles`/`indexEtapePasAPas` ni à l'état de la partie.
+- **Point 2bis de l'issue** : `.texte-resume-coup-ia` (résumé du dernier
+  coup, panneau gauche) porte désormais explicitement `user-select: text`
+  (`jeu.css`) — aucune règle existante ne le bloquait, mais rien ne
+  l'affirmait non plus. Non vérifié dans la vraie fenêtre pywebview (lancer
+  l'app réelle est interdit en test, voir `tests_frontend.md` §7) : si le
+  blocage initial venait du composant WebView natif plutôt que du CSS, le
+  bouton « Copier le coup » reste le moyen fiable de transmettre le texte.
+- Tests : `tests/test_signalement_coup_ia.py` (présence des 3 nouveaux
+  champs dans `dernier_coup_ia`, refus de `jeu_signaler_coup` si l'option
+  est désactivée ou s'il n'y a aucun coup de pose, enregistrement JSONL
+  valide, deux signalements qui s'ajoutent sans s'écraser) ;
+  `tests/test_playwright_outils_signalement.py` (boutons absents par
+  défaut/présents si actif, texte copié complet et lisible sur un coup réel
+  du moteur — `coupure_suite_minimale`, voir `ia_perturbation_tapis.md` —
+  signalement qui affiche le chemin ou l'erreur, aucune altération du
+  pas-à-pas).
