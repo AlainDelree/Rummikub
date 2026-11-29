@@ -35,36 +35,18 @@ description_coup) ; `persistance/` = SQLite + journal/bilan/coups_rates ;
 
 ## Index des fichiers de domaine (`docs/contexte/`)
 
-- `architecture.md` — stack + structure détaillée : avant une modif touchant
-  plusieurs modules.
-- `moteur_regles.md` — moteur de jeu, manches multiples, conventions d'état :
-  avant de toucher `moteur/partie.py`, `score.py`, l'état de partie.
-- `tests_frontend.md` — suite de tests + méthode Playwright/mock : avant tout
-  test ou vérification front-end.
-- `joker_tactiques.md` — tactiques de récupération de joker (niveau Avancé) :
-  avant de modifier `ia.py`/`jokers.py` côté Avancé.
-- `solveur_expert.md` — solveur de réarrangement global (niveau Expert) :
-  avant de toucher `solveur.py` ou le comportement d'Expert.
-- `solveur_verification_exacte.md` — solveur exact, vérif croisée bibliothèque,
-  limites de volume de calcul : avant de toucher `solveur_exact.py` ou son
-  budget/ses limites.
-- `ia_anti_don_joker.md` — règle anti-don de joker (Intermédiaire/Avancé/
-  Expert) : avant de toucher cette règle ou de lancer une campagne de mesure.
-- `coups_rates_bilan.md` — journal, bilan par niveau, détection des coups
-  ratés de l'IA : avant de toucher `journal.py`, `bilan.py`, `coups_rates.py`.
-- `description_coup.md` — résumé écrit + pas-à-pas d'un coup de l'IA : avant
-  de toucher `description_coup.py` ou l'écran pas-à-pas.
-- `scripts_simulation.md` — scripts de simulation IA vs IA : avant de lancer
-  ou modifier `scripts/simulation_ia.py`/`comparer_niveaux_ia.py`.
-- `niveaux_ia_calibrage.md` — échelle des 5 niveaux d'IA et calibrage : avant
-  de toucher `niveaux.py` ou de relancer une campagne de calibrage.
-- `pistes_amelioration_ia.md` — pistes d'amélioration de l'IA à tester (dont
-  recherche multi-tours) : avant de proposer une nouvelle piste IA.
-- `ia_perturbation_tapis.md` — coups IA perturbant le tapis sans besoin :
-  avant de corriger un coup gaspilleur.
-- `paquet_linux.md` — paquet `.deb` Ubuntu LTS, chemins de données en mode
-  gelé Linux, publication sur une Release GitHub : avant de toucher
-  `scripts/construire_deb.py`, `scripts/publier_deb.py` ou `config.py`
-  côté Linux.
-- `linter_securite.md` — traitement des avertissements `ruff --select S` :
-  avant de supprimer un avertissement de sécurité du linter.
+- `architecture.md` — stack détaillée : avant modif multi-modules.
+- `moteur_regles.md` — moteur, manches, état de partie : avant `partie.py`/`score.py`.
+- `tests_frontend.md` — tests + méthode Playwright/mock : avant tout test front-end.
+- `joker_tactiques.md` — tactiques joker niveau Avancé : avant `ia.py`/`jokers.py` (Avancé).
+- `solveur_expert.md` — réarrangement global (Expert) : avant `solveur.py`.
+- `solveur_verification_exacte.md` — solveur exact, vérif bibliothèque, limites calcul : avant `solveur_exact.py`.
+- `ia_anti_don_joker.md` — règle anti-don de joker (Interm./Avancé/Expert) : avant d'y toucher.
+- `coups_rates_bilan.md` — journal, bilan par niveau, coups ratés IA : avant `journal.py`/`bilan.py`/`coups_rates.py`.
+- `description_coup.md` — résumé + pas-à-pas d'un coup IA : avant `description_coup.py`.
+- `scripts_simulation.md` — scripts simulation IA vs IA : avant `simulation_ia.py`/`comparer_niveaux_ia.py`.
+- `niveaux_ia_calibrage.md` — échelle des 5 niveaux IA + calibrage : avant `niveaux.py`.
+- `pistes_amelioration_ia.md` — pistes d'amélioration IA à tester : avant de proposer une piste.
+- `ia_perturbation_tapis.md` — coups IA perturbant le tapis sans besoin : avant de corriger un coup gaspilleur.
+- `paquet_linux.md` — paquet `.deb`, chemins gelés Linux, publication Release : avant `construire_deb.py`/`publier_deb.py`/`config.py`.
+- `linter_securite.md` — avertissements `ruff --select S` : avant d'en supprimer un.
