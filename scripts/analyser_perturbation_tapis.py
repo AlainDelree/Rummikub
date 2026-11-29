@@ -306,6 +306,11 @@ def detecter_echanges_identiques(plateau_avant: list, plateau_apres: list) -> li
 def jouer_partie(niveau: str, graine: int, max_tours: int, budget_solveur: float) -> tuple:
     """Joue une partie ``niveau`` contre lui-même, détecte les deux motifs à
     chaque pose. Retourne ``(occurrences, nb_tours)``."""
+    # aléa de jeu (distribution des tuiles, ``moteur/tuiles.melanger``, module
+    # ``random`` global — ``graine_ia`` ne couvre que l'oubli de l'IA, voir
+    # ``verifier_simplicite_expert.collecter_depuis_simulation``), sans enjeu
+    # de sécurité — nécessaire pour que ``--seed`` reproduise réellement la
+    # même donne.
     random.seed(graine)  # nosec B311
     config_joueurs = [
         {"nom": f"{niveau}#0", "est_ia": True, "niveau": niveau},
@@ -373,6 +378,7 @@ def jouer_partie(niveau: str, graine: int, max_tours: int, budget_solveur: float
 
 def campagne(niveau: str, donnes_max: int, cas_cible: int, seed: int,
             max_tours: int, budget_solveur: float, deadline: float) -> dict:
+    # aléa de jeu (graines de simulation), sans enjeu de sécurité
     rng_graines = random.Random(seed)  # noqa: S311  # nosec B311
     toutes_occurrences = []
     nb_parties_jouees = 0

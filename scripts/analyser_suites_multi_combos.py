@@ -252,6 +252,7 @@ def campagne(niveau: str, donnes_max: int, cases_cible: int, seed: int,
     motif dans ``cases_cible`` parties différentes, ou ``donnes_max`` parties
     jouées. Retourne un résumé complet (cas, nb de parties jouées/avec motif,
     raison d'arrêt, durée)."""
+    # aléa de jeu (graines de simulation), sans enjeu de sécurité
     rng_graines = random.Random(seed)  # noqa: S311  # nosec B311
     tous_les_cas = []
     nb_parties_avec_motif = 0

@@ -80,8 +80,9 @@ inchangés**. Réglages finaux retenus (`moteur/niveaux.py`) :
 Monotonie garantie par construction (perturbation non décroissante, oubli non
 croissant), test `test_bridages_monotones_du_plus_faible_au_plus_fort` au vert.
 Outil de balayage : `scripts/calibrer_niveaux.py` ; outil de validation ciblée
-du bas de l'échelle : `scripts/valider_bas_echelle.py` (`--facile-perturbation`/
-`--facile-oubli` pour comparer un réglage candidat sans toucher `niveaux.py`).
+du bas de l'échelle : `scripts/calibrer_echelle.py` (`--reglage
+"Niveau=perturbation/oubli"` pour comparer un réglage candidat sans toucher
+`niveaux.py` — voir « Outils de calibrage » plus bas).
 
 > **⚠️ Cibles OBSOLÈTES depuis #220 (conservées ci-dessus pour l'historique,
 > à NE PLUS utiliser) :** les cibles en tuiles restantes en défaite de #216
