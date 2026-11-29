@@ -252,3 +252,43 @@ journal (#298) mais jusqu'ici non exposés côté pas-à-pas.
   du moteur — `coupure_suite_minimale`, voir `ia_perturbation_tapis.md` —
   signalement qui affiche le chemin ou l'erreur, aucune altération du
   pas-à-pas).
+
+### 13. Nettoyage géométrique du coup final (issue #300, suite de la recherche #295)
+
+`nettoyer_coup_geometrique(plateau_avant, nouveau_plateau)` corrige, sur le
+plateau APRÈS le choix du coup par un niveau d'IA (jamais pendant la
+recherche, jamais le critère de départage lui-même) les deux défauts
+catalogués par `ia_perturbation_tapis.md` §3/§6 : fusionne les suites
+adjacentes de même couleur coupées sans besoin
+(`_fusionner_suites_adjacentes`, revalidation systématique, ne fusionne que
+si au moins une des deux suites a été touchée ce tour-ci — fusionner deux
+suites déjà séparées et inchangées ferait apparaître côté
+`_construire_operations` un faux « plusieurs combinaisons fusionnent en une
+seule » mal décrit) puis annule les échanges de tuiles physiquement
+identiques entre deux combinaisons déjà posées avant ce coup
+(`_corriger_echanges_identiques`, ne permute jamais un identifiant venu de la
+main, retenu seulement s'il réduit strictement
+`_nb_tuiles_plateau_deplacees`). Appelé par `ia.py::_nettoyer_coup_final`
+sur le coup FINALEMENT choisi par `jouer_niveau_bride` (après la gestion du
+joker), jamais avant la mise initiale du joueur (le plateau ne doit alors
+jamais être touché). Ne change jamais le nombre de tuiles posées depuis la
+main ni la validité du plateau.
+
+**Choix délibéré de ne PAS modifier `_construire_operations`** (décider
+« continuation/dissolution » par ASPECT plutôt que par IDENTIFIANT, comme le
+catalogue le suggérait en piste secondaire) : une fois le plateau nettoyé en
+amont, les identifiants sont déjà dans leur position la moins perturbatrice,
+et la logique existante (par IDENTIFIANT) décrit alors correctement le coup
+sans aucun changement. Une tentative de décision par ASPECT, testée
+manuellement sur le cas `echange_identique_1`, crée une dépendance CYCLIQUE
+entre deux combinaisons (chacune devient « update » et attend une tuile
+libérée par l'autre) que `_detecter_blocs_silencieux` (§12bis) ne couvre pas
+quand l'une des deux a un effet visible réel — risque de régression écarté
+en corrigeant la cause à la racine (le plateau) plutôt qu'à l'affichage.
+
+Tests : `tests/test_nettoyage_coup_ia.py` (les 3 cas du catalogue ramenés au
+coût de perturbation minimal documenté, mêmes tuiles posées, plateau
+valide ; garde-fous : pas de fusion de suites déjà séparées et non touchées,
+pas d'échange touchant une tuile de la main ; branchement dans
+`ia.jouer_niveau_bride`, sauté avant la mise initiale). Voir CHANGELOG.md,
+issue #300.

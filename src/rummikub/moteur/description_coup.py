@@ -872,6 +872,211 @@ def _nb_tuiles_plateau_deplacees(plateau_avant: list, plateau_apres: list) -> in
     return len(deplacees)
 
 
+# --------------------------------------------- nettoyage géométrique (#300)
+#
+# Catalogue docs/contexte/ia_perturbation_tapis.md §6 : le modèle exact
+# n'énumère que des suites de 3 à 5 tuiles (``solveur_exact._MAX_LEN_SUITE``)
+# et doit donc parfois COUPER une suite plus longue même quand rien dans le
+# tour ne l'exige, et l'assignation des tuiles physiques dans
+# ``solveur_exact._reconstruire``/la recherche de repli peut ÉCHANGER deux
+# tuiles d'aspect identique sans aucun effet visible. Les deux fonctions
+# ci-dessous corrigent ces deux défauts sur le plateau FINAL d'un coup, après
+# que le solveur a choisi ce coup (jamais pendant la recherche, jamais en
+# changeant le nombre de tuiles posées ni la validité du plateau) —
+# ``nettoyer_coup_geometrique`` est le point d'entrée, appelé par
+# ``ia.py`` sur le coup finalement choisi par un niveau, quel que soit le
+# mécanisme qui l'a trouvé.
+
+def _premiere_valeur_reelle(combo: list):
+    for i, d in enumerate(combo):
+        if not d.get("est_joker"):
+            return d["valeur"] - i
+    return None
+
+
+def _ordonner_pour_fusion(combo_a: list, combo_b: list):
+    """Concatène deux suites de même couleur dans l'ordre croissant des
+    valeurs (chacune déjà triée tuile par tuile côté moteur). ``None`` si
+    l'une des deux n'a aucune tuile réelle (suite tout-joker, jamais produite
+    par le moteur, gardé par prudence)."""
+    va = _premiere_valeur_reelle(combo_a)
+    vb = _premiere_valeur_reelle(combo_b)
+    if va is None or vb is None:
+        return None
+    return (combo_a + combo_b) if va < vb else (combo_b + combo_a)
+
+
+def _fusionner_suites_adjacentes(plateau_avant: list, plateau: list) -> list:
+    """Fusionne, dans une COPIE de ``plateau``, toute paire de suites de même
+    couleur et contiguës en valeur dont la fusion forme une suite VALIDE
+    utilisant EXACTEMENT les mêmes tuiles (cas « suite coupée sans besoin » du
+    catalogue) : chaque fusion candidate est revalidée
+    (``valider_combinaison``) avant d'être retenue — jamais appliquée si le
+    résultat serait invalide — et ne change jamais le nombre de tuiles posées
+    (les deux suites fusionnées gardent tous leurs identifiants, juste
+    regroupés en une seule combinaison). Répétée jusqu'à stabilité : fusionner
+    deux suites peut en rendre une troisième adjacente fusionnable à son
+    tour.
+
+    N'accepte une fusion QUE si au moins une des deux suites a été TOUCHÉE
+    par ce coup (son jeu d'identifiants ne correspond à AUCUNE combinaison de
+    ``plateau_avant``, voir ``scripts/analyser_perturbation_tapis.
+    detecter_suites_coupees_sans_besoin``, même condition) : fusionner deux
+    suites déjà séparées et INCHANGÉES avant ce coup ferait apparaître, côté
+    ``_construire_operations``, un faux « plusieurs combinaisons d'avant
+    fusionnent en une seule » que ce moteur ne sait décrire correctement
+    (texte erroné « X complète la suite » pour des tuiles qui n'ont jamais
+    bougé) — jamais nécessaire de toute façon, puisqu'une suite non touchée
+    ce tour-ci reste, par définition, telle qu'elle était déjà avant (donc
+    déjà fusionnée si elle pouvait l'être)."""
+    plateau = [list(combo) for combo in plateau]
+    ids_avant_combos = {frozenset(t["id"] for t in c) for c in plateau_avant if c}
+    changement = True
+    while changement:
+        changement = False
+        infos = []
+        for i, combo in enumerate(plateau):
+            if len(combo) < 3:
+                continue
+            objs = [tuile_depuis_dict(d) for d in combo]
+            r = valider_combinaison(objs)
+            if not r["valide"] or r["type"] != "suite":
+                continue
+            couleurs = {t.couleur for t in objs if not t.est_joker}
+            if len(couleurs) != 1:
+                continue
+            pos = next((p for p, t in enumerate(objs) if not t.est_joker), None)
+            if pos is None:
+                continue
+            v1 = objs[pos].valeur - pos
+            touchee = frozenset(d["id"] for d in combo) not in ids_avant_combos
+            infos.append((i, next(iter(couleurs)), v1, v1 + len(combo) - 1, touchee))
+        infos.sort(key=lambda x: (x[1], x[2]))
+        for a in range(len(infos)):
+            for b in range(a + 1, len(infos)):
+                i_a, couleur_a, _v1a, v2a, touchee_a = infos[a]
+                i_b, couleur_b, v1b, _v2b, touchee_b = infos[b]
+                if couleur_b != couleur_a:
+                    break
+                if v1b != v2a + 1:
+                    continue
+                if not (touchee_a or touchee_b):
+                    continue
+                fusion = _ordonner_pour_fusion(plateau[i_a], plateau[i_b])
+                if fusion is None:
+                    continue
+                if not valider_combinaison(
+                        [tuile_depuis_dict(d) for d in fusion])["valide"]:
+                    continue
+                plateau[i_a] = fusion
+                del plateau[i_b]
+                changement = True
+                break
+            if changement:
+                break
+    return [combo for combo in plateau if combo]
+
+
+def _cout_echange(plateau_avant: list, plateau_apres: list) -> tuple:
+    """``(tuiles_plateau_deplacees, combinaisons_touchees, nb_etapes_pas_a_pas)``
+    — EXACTEMENT les trois mêmes critères, dans le même ordre, que
+    ``scripts/analyser_perturbation_tapis.cout_perturbation_humain`` : garantit
+    que toute occurrence que ce détecteur indépendant pourrait encore signaler
+    après le nettoyage aurait déjà été corrigée ici — mesuré en pratique : les
+    deux premiers critères restent parfois à égalité (même nombre de tuiles
+    déplacées, même nombre de combinaisons touchées) alors qu'un échange
+    réduit quand même le nombre d'étapes du pas-à-pas (une combinaison
+    affichée comme détruite PUIS recréée ajoute des étapes sans ajouter de
+    combinaison comptée « touchée » au sens de ``mesurer_coup_ia``)."""
+    m = mesurer_coup_ia(plateau_avant, plateau_apres)
+    touchees = m["nb_combinaisons_modifiees"] + m["nb_combinaisons_creees"]
+    etapes = etapes_coup_ia(plateau_avant, plateau_apres)
+    nb_etapes = sum(1 for e in etapes if e.get("titre") == "")
+    return (m["nb_tuiles_plateau_deplacees"], touchees, nb_etapes)
+
+
+def _corriger_echanges_identiques(plateau_avant: list, plateau_apres: list) -> list:
+    """Annule, dans une COPIE de ``plateau_apres``, tout échange de deux
+    tuiles PHYSIQUEMENT identiques (même couleur/valeur, ou deux jokers)
+    déjà posées sur le plateau avant ce coup (cas « échange de tuiles
+    identiques » du catalogue). Seules des tuiles DÉJÀ sur le plateau AVANT
+    ce coup sont jamais permutées entre elles — une tuile venue de la main
+    n'est jamais concernée par cette fonction, donc le nombre de tuiles
+    posées depuis la main ne change jamais. L'échange inverse n'est retenu
+    que s'il réduit STRICTEMENT ``_cout_echange`` (jamais appliqué à
+    l'aveugle) : un échange qui ne change rien aux tuiles déplacées mais
+    réduit le nombre de combinaisons touchées, ou qui ne change ni l'un ni
+    l'autre mais réduit le nombre d'étapes du pas-à-pas (cas réels observés
+    en campagne), est retenu tout autant qu'un échange qui réduit directement
+    le déplacement. Comme l'échange ne porte que sur deux tuiles d'aspect
+    identique, il ne peut jamais rendre une combinaison invalide.
+
+    Répété jusqu'à stabilité (mêmes principe et raison que
+    ``_fusionner_suites_adjacentes``) : corriger un échange peut rendre un
+    AUTRE échange — déjà écarté lors du passage précédent — bénéfique à son
+    tour (mesuré en pratique sur des coups réels de campagne : un deuxième
+    passage trouve encore une amélioration qu'un seul passage manque)."""
+    plateau_apres = copy.deepcopy(plateau_apres)
+    id_vers_avant_idx = {d["id"]: i for i, c in enumerate(plateau_avant) for d in c}
+    par_aspect = {}
+    for d in (t for c in plateau_avant for t in c):
+        par_aspect.setdefault(_aspect(d), []).append(d["id"])
+    paires = [tuple(ids) for ids in par_aspect.values() if len(ids) == 2]
+
+    changement = True
+    while changement:
+        changement = False
+        for p, q in paires:
+            # Filtre géométrique nécessaire (même principe que
+            # ``scripts/analyser_perturbation_tapis.detecter_echanges_
+            # identiques``, déjà éprouvé en campagne) : si l'échange ne
+            # rapprocherait pas chaque tuile de l'indice de sa combinaison
+            # d'ORIGINE, il ne peut pas réduire ``_cout_echange`` — évite
+            # d'appeler la mesure complète (coûteuse, ``etapes_coup_ia``)
+            # pour la quasi-totalité des aspects, sans risque : seul un
+            # calcul inutile serait sauté, jamais une correction appliquée
+            # à tort.
+            id_vers_apres_idx = {d["id"]: j for j, c in enumerate(plateau_apres)
+                                 for d in c}
+            if p not in id_vers_apres_idx or q not in id_vers_apres_idx:
+                continue
+            ap, aq = id_vers_avant_idx[p], id_vers_avant_idx[q]
+            ip, iq = id_vers_apres_idx[p], id_vers_apres_idx[q]
+            match_reel = (ap == ip) + (aq == iq)
+            match_echange = (ap == iq) + (aq == ip)
+            if match_echange <= match_reel:
+                continue
+            cout_actuel = _cout_echange(plateau_avant, plateau_apres)
+            echange = copy.deepcopy(plateau_apres)
+            for combo in echange:
+                for t in combo:
+                    if t["id"] == p:
+                        t["id"] = q
+                    elif t["id"] == q:
+                        t["id"] = p
+            if _cout_echange(plateau_avant, echange) < cout_actuel:
+                plateau_apres = echange
+                changement = True
+    return plateau_apres
+
+
+def nettoyer_coup_geometrique(plateau_avant: list, nouveau_plateau: list) -> list:
+    """Passe de nettoyage géométrique appliquée au plateau APRÈS le choix du
+    coup par un niveau d'IA, quel que soit le mécanisme qui l'a trouvé
+    (modèle exact, recherche de repli, coup sans réarrangement) — issue #300,
+    recommandation unique du catalogue docs/contexte/ia_perturbation_tapis.md
+    §6 : fusionne les suites coupées sans besoin, puis corrige les échanges
+    de tuiles identiques sans effet. Ne change JAMAIS le nombre de tuiles
+    posées depuis la main ni la validité du plateau (chaque correction est
+    revalidée/vérifiée avant d'être retenue). Appelée par ``ia.py`` sur le
+    coup finalement choisi par ``jouer_niveau_bride``, jamais pendant la
+    recherche elle-même ni sur un coup intermédiaire seulement comparé en
+    interne."""
+    nettoye = _fusionner_suites_adjacentes(plateau_avant, nouveau_plateau)
+    nettoye = _corriger_echanges_identiques(plateau_avant, nettoye)
+    return nettoye
+
+
 def mesurer_coup_ia(plateau_avant: list, plateau_apres: list) -> dict:
     """Mesure d'ampleur d'un coup de l'IA, affichée en tête du pas-à-pas et
     utilisée pour décider de l'affichage du bouton « Pas à pas » (issue #207).

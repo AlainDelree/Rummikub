@@ -23,6 +23,7 @@ import time
 
 from rummikub.moteur import evaluation_main
 from rummikub.moteur import niveaux as _niveaux
+from rummikub.moteur.description_coup import nettoyer_coup_geometrique
 
 # ``jokers_libres_sur_plateau`` : réexporté sans usage interne (#286) — importé
 # directement depuis ``rummikub.moteur.ia`` par tests/test_ia_anti_don_joker.py.
@@ -253,6 +254,31 @@ def _marquer_solveur(coup, code):
     (#211, 5bis). Tolère ``None`` (aucun coup)."""
     if isinstance(coup, dict):
         coup.setdefault("solveur", code)
+    return coup
+
+
+def _nettoyer_coup_final(etat, idx, coup):
+    """Nettoyage géométrique (#300, catalogue docs/contexte/
+    ia_perturbation_tapis.md §6) appliqué au tout dernier moment, sur le
+    coup FINALEMENT choisi par ``jouer_niveau_bride`` — jamais à un coup
+    intermédiaire comparé en interne (gestion du joker), pour qu'il ne
+    change jamais la DÉCISION elle-même, seulement sa présentation finale
+    (plateau stocké/journalisé, résumé, pas-à-pas, animation). Voir
+    ``description_coup.nettoyer_coup_geometrique`` pour le détail et les
+    garanties (nombre de tuiles posées et validité jamais affectés).
+
+    Sans effet si l'action n'est pas ``"jouer"``, ou si la mise initiale du
+    joueur n'est pas encore faite : avant la mise, le plateau (hors tuiles de
+    la main) ne doit JAMAIS être touché (règle du jeu), et le modèle exact
+    le gèle déjà intégralement (voir ``solveur_exact.resoudre_exact``) — par
+    prudence, aucun nettoyage n'est tenté dans ce cas, même si aucune des
+    deux corrections ne devrait en théorie toucher une combinaison gelée."""
+    if not (isinstance(coup, dict) and coup.get("action") == "jouer"):
+        return coup
+    if not etat["joueurs"][idx].get("mise_initiale_faite", True):
+        return coup
+    coup["nouveau_plateau"] = nettoyer_coup_geometrique(
+        etat.get("plateau", []), coup["nouveau_plateau"])
     return coup
 
 
@@ -1023,7 +1049,7 @@ def jouer_niveau_bride(etat, idx, nom_niveau, budget_temps=None, rng=None,
     # #252/#253).
     vide_la_main = (taille_main - len(coup.get("ids_tuiles") or [])) <= 0
     if vide_la_main:
-        return coup
+        return _nettoyer_coup_final(etat, idx, coup)
 
     if applique_regle_joker:
         coup, info_utile = _appliquer_joker_utile(
@@ -1098,7 +1124,7 @@ def jouer_niveau_bride(etat, idx, nom_niveau, budget_temps=None, rng=None,
         repli["solveur"] = coup.get("solveur")
         repli["oubli"] = True
         return repli
-    return coup
+    return _nettoyer_coup_final(etat, idx, coup)
 
 
 def _fabriquer_niveau(nom_niveau):

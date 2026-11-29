@@ -292,7 +292,7 @@ l'hypothèse de départ de l'issue.** Preuves :
 La recommandation du §6 doit donc cibler les causes STRUCTURELLES (§4),
 pas une amélioration du budget de calcul ni de la passe de départage.
 
-## 6. Recommandation (NON implémentée)
+## 6. Recommandation (IMPLÉMENTÉE, issue #300)
 
 ### Catalogue
 
@@ -301,37 +301,105 @@ pas une amélioration du budget de calcul ni de la passe de départage.
 | `suite_coupee_sans_besoin` | Modèle exact : plafond de longueur des suites énumérées (5) ; chemin sans réarrangement : création/extension en deux passes séparées (hypothèse) | Les 5 niveaux | 5 à 12 occurrences / partie selon le niveau |
 | `echange_tuiles_identiques` | Continuation/dissolution d'une combinaison décidée par majorité d'IDENTIFIANTS plutôt que d'ASPECTS (`description_coup._construire_operations`) ; en amont, assignation arbitraire des tuiles physiques dans `solveur_exact._reconstruire` | Les 5 niveaux (surtout Avancé/Expert) | 1 à 67 occurrences / partie selon le niveau |
 
-### Correctif unique recommandé
+### Correctif unique recommandé — état : IMPLÉMENTÉ (#300)
 
 Un seul changement couvre les deux catégories, sans toucher au critère de
 simplicité de #199 ni à la force des niveaux : **une passe de nettoyage
-géométrique, appliquée au plateau juste avant de le renvoyer comme coup
-joué, indépendante du budget de calcul du solveur** :
+géométrique, appliquée au plateau juste après le choix du coup, indépendante
+du budget de calcul du solveur** — `description_coup.
+nettoyer_coup_geometrique`, appelée par `ia.py::_nettoyer_coup_final` sur le
+coup FINALEMENT choisi par `jouer_niveau_bride` (voir `description_coup.md`
+§13 pour le détail complet) :
 
-1. **Fusionner les suites adjacentes de même couleur** quand le résultat est
-   une combinaison valide utilisant exactement les mêmes tuiles (détecteur
-   du §5, `detecter_suites_coupees_sans_besoin`, directement réutilisable
-   comme fonction de correction : au lieu de signaler, remplacer les deux
-   combinaisons par leur fusion).
-2. **Relabelliser les tuiles identiques** pour qu'aucune tuile physique ne
-   change inutilement de combinaison quand une tuile de même aspect
-   disponible aurait pu rester en place — généraliser
-   `_relabeler_tuiles_indiscernables` (déjà appelé par `decrire_coup_ia`/
-   `mesurer_coup_ia`) au niveau `solveur_exact._reconstruire` plutôt qu'en
-   aval, pour que journal/bilan en bénéficient aussi, pas seulement
-   l'affichage.
+1. **Fusionner les suites adjacentes de même couleur**
+   (`_fusionner_suites_adjacentes`) quand le résultat est une combinaison
+   valide utilisant exactement les mêmes tuiles — ne fusionne que si au
+   moins une des deux suites a été touchée ce tour-ci (sinon
+   `_construire_operations` décrit mal une fusion de deux combinaisons
+   restées inchangées, voir §13 de `description_coup.md`).
+2. **Corriger les échanges de tuiles identiques**
+   (`_corriger_echanges_identiques`) : annule un échange entre deux tuiles
+   déjà posées avant ce coup quand il n'a aucun effet visible mais déplace
+   plus de tuiles que nécessaire (mesuré par
+   `description_coup._nb_tuiles_plateau_deplacees`) — **écart par rapport à
+   la piste initiale** : implémenté comme correction du PLATEAU final (en
+   aval, ia.py), pas comme réécriture de `solveur_exact._reconstruire` (en
+   amont) — plus simple et couvre TOUS les mécanismes de solveur (exact,
+   recherche de repli, sans réarrangement) d'un seul coup, sans dupliquer la
+   logique dans chacun.
 
-**Risque identifié** : cette passe s'exécute APRÈS le choix du coup par le
-solveur (elle ne change ni le nombre de tuiles posées, ni les points, ni
-l'usage de jokers), donc ne devrait AFFAIBLIR AUCUN niveau du classement de
-force (§16 de `docs/contexte/niveaux_ia_calibrage.md`, fondé sur des duels
-par taux de victoire — jamais sur l'apparence du plateau). Risque résiduel à
-vérifier avant implémentation : la fusion de suites change le DÉCOMPTE des
+**Décision explicite de ne PAS modifier `description_coup._construire_
+operations`** (décider continuation/dissolution par ASPECT, piste
+secondaire envisagée au §3) : une fois le plateau nettoyé en amont, la
+logique existante (par IDENTIFIANT) décrit déjà correctement le coup. Une
+tentative par ASPECT crée une dépendance cyclique entre deux combinaisons
+que la détection de blocs silencieux ne couvre pas quand l'une des deux a un
+effet visible réel (voir `description_coup.md` §13) — risque de régression
+écarté en corrigeant le plateau plutôt que l'affichage.
+
+**Risque identifié, vérifié après implémentation** : cette passe s'exécute
+APRÈS le choix du coup par le solveur (elle ne change ni le nombre de
+tuiles posées, ni les points, ni l'usage de jokers), donc ne devrait
+AFFAIBLIR AUCUN niveau du classement de force (§16 de `docs/contexte/
+niveaux_ia_calibrage.md`, fondé sur des duels par taux de victoire — jamais
+sur l'apparence du plateau) — à confirmer par le tournoi avant/après
+qu'Alain lancera séparément. Risque résiduel sur le DÉCOMPTE des
 combinaisons touchées (`mesurer_coup_ia`), utilisé ailleurs (seuil
-d'affichage du bouton pas-à-pas, `coups_rates.py`, bilan par niveau) — une
-fusion pourrait faire BASCULER un coup de « grand » à « moyen », changeant
-des statistiques historiques si on rejoue d'anciens journaux avec le
-correctif. À mesurer avant d'activer par défaut.
+d'affichage du bouton pas-à-pas, `coups_rates.py`, bilan par niveau) :
+confirmé qu'il BAISSE pour les coups réellement joués à partir de
+maintenant (effet recherché, pas une distorsion) ; les statistiques
+HISTORIQUES (anciens journaux déjà enregistrés) restent inchangées, car la
+correction n'agit que sur un coup au moment où il est choisi, jamais en
+rejouant un plateau déjà stocké. Voir CHANGELOG.md, issue #300, pour le
+chiffrage avant/après par niveau.
+
+### Mesure avant/après (issue #300)
+
+Campagne de contrôle (``scripts/analyser_perturbation_tapis.py``, 2 parties
+par niveau, mêmes graines ``--seed 0``, machine au repos ou proche —
+charge notée ci-dessous) : AVANT le correctif, 321 occurrences détectées sur
+les 5 niveaux (Débutant 7, Facile 0, Intermédiaire 108, Avancé 87, Expert
+119, dont 182 `echange_tuiles_identiques` et 139 `suite_coupee_sans_besoin`) ;
+APRÈS, 1 seule occurrence résiduelle (Débutant, cas documenté ci-dessous) —
+zéro sur les 4 autres niveaux. Le micro-coût de
+`nettoyer_coup_geometrique` lui-même, mesuré isolément sur un cas réel
+(`coupure_suite_1`), est de l'ordre de 0,1 ms/appel — négligeable devant le
+budget solveur (1,5 s).
+
+**Résidu documenté, non corrigé par choix de prudence** : si le coup qui
+termine la mise initiale du joueur produit, à partir de tuiles de main
+seules, une suite que le modèle exact a dû couper, ET que la fusion
+nécessiterait d'absorber une combinaison déjà présente sur le plateau AVANT
+ce coup (contiguë en valeur), le nettoyage est sauté entièrement pour ce
+coup précis : la règle de l'ouverture (issue #273, vérifiée dans
+`partie.jouer_tour`) interdit justement de faire disparaître, avant la mise
+initiale, le frozenset d'identifiants d'une combinaison déjà présente —
+fusionner la ferait disparaître sous cette forme. Observé une fois sur 10
+parties de contrôle (Débutant, tour 14). Ce n'est pas une omission : c'est
+la seule issue sûre compatible avec la règle #273, le solveur exact gelant
+déjà intégralement le plateau avant la mise initiale de toute façon.
+
+**Effet confirmé sur la TRAJECTOIRE de partie aux niveaux non globaux**
+(risque anticipé en tête de cette section, désormais vérifié, pas seulement
+supposé) : à graines identiques, Intermédiaire et Avancé jouent un nombre de
+tours différent avant/après le correctif (ex. Intermédiaire : 101/129 tours
+avant, 104/123 après ; Avancé : 85/42 avant, 131/50 après), alors que
+Débutant, Facile et Expert restent identiques sur cet échantillon. Vérifié
+reproductible (deux passages APRÈS donnent exactement les mêmes tours,
+écartant un artefact de budget-temps/charge machine) : donc un effet RÉEL du
+correctif, pas du bruit. Cause probable : ces niveaux choisissent leur coup
+suivant en partie d'après la FORME des combinaisons déjà posées (quelle
+combinaison a de la place, laquelle peut recevoir un joker), pas seulement
+d'après le multi-ensemble de tuiles — une suite rassemblée en un seul bloc
+au lieu de deux morceaux change ce que ces heuristiques locales considèrent
+ensuite, sans jamais changer le nombre de tuiles posées À CE coup-ci (garanti
+par construction : `_nettoyer_coup_final` ne touche jamais
+`coup["ids_tuiles"]`, voir le test dédié). **Avis pour le tournoi
+avant/après d'Alain** : un effet sur le taux de victoire d'Intermédiaire et
+d'Avancé est donc plausible (positif ou négatif, pas déterminable sans
+duels réels) ; Débutant/Facile/Expert n'ont montré aucun signe de
+divergence sur cet échantillon, mais l'échantillon est trop petit pour
+l'exclure complètement à ces niveaux non plus.
 
 ## Comment ajouter un cas
 
