@@ -31,6 +31,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import venv_build
+
 RACINE = Path(__file__).resolve().parent.parent
 
 # Dépendance système unique déclarée : le moteur web WebKitGTK (liaison
@@ -223,6 +225,12 @@ def construire_deb(staging: Path, version: str) -> Path:
 
 
 def main() -> int:
+    # Relance avec l'interpréteur de l'environnement dédié à la construction
+    # (~/venv_build_rummikub par défaut) si ce n'est pas déjà lui qui a lancé
+    # ce script : sans PyInstaller installé dedans, construire_pyinstaller()
+    # échouerait après plusieurs secondes de travail (issue #303).
+    venv_build.relancer_si_necessaire()
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force-pyinstaller", action="store_true",
                          help="Reconstruit avec PyInstaller même si dist/Rummikub existe déjà.")

@@ -34,6 +34,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import venv_build
+
 RACINE = Path(__file__).resolve().parent.parent
 
 NOM_FICHIER_FIXE = "rummikub_amd64.deb"
@@ -251,6 +253,11 @@ def main() -> int:
           + ("(mode à blanc)..." if a_blanc else "..."))
     verifier_gh_installe()
     verifier_gh_connecte()
+    # Contrôlé ici, avant tout travail long, pour que le mode à blanc lève
+    # aussi cette erreur sans rien construire (issue #303) : sans cela,
+    # l'échec « PyInstaller introuvable » n'apparaissait qu'après la
+    # reconstruction réelle, plusieurs secondes plus tard.
+    venv_build.verifier_pyinstaller_present()
     description_actuelle, url_release = obtenir_release(tag)
     verifier_balise_correspond_version(tag)
     print(f"[publier_deb] Release trouvée : {url_release}")

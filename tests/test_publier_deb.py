@@ -188,3 +188,53 @@ def test_reconstruire_deb_a_blanc_ne_lance_pas_construire_deb(
     assert fichier_versionne.name == "rummikub_1.0.15_amd64.deb"
     assert fichier_fixe.name == "rummikub_amd64.deb"
     assert "à blanc" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------- #
+# Issue #303 : le mode à blanc contrôle aussi l'environnement dédié
+# (PyInstaller), sans rien construire, et s'arrête avec un message clair si
+# cet environnement est absent — avant même de regarder la Release GitHub.
+# --------------------------------------------------------------------------- #
+
+def test_main_a_blanc_s_arrete_sur_environnement_absent_sans_toucher_la_release(
+        monkeypatch, version_json, tmp_path):
+    version_json(build=15)
+    gh = _GhSimule()
+    monkeypatch.setattr(M.subprocess, "run", gh)
+    monkeypatch.setattr(M.shutil, "which", lambda nom: "/usr/bin/gh")
+    monkeypatch.setattr(
+        M.venv_build, "chemin_python",
+        lambda: tmp_path / "venv_absent" / "bin" / "python3")
+    monkeypatch.setattr(sys, "argv", ["publier_deb.py", "v15", "--a-blanc"])
+
+    with pytest.raises(SystemExit) as exc:
+        M.main()
+
+    assert "introuvable" in str(exc.value)
+    # La vérification de l'environnement a lieu avant toute consultation de
+    # la Release : « release view » n'a jamais été appelé.
+    assert all(appel[1:3] != ["release", "view"] for appel in gh.appels)
+
+
+def test_main_a_blanc_ne_leve_rien_si_pyinstaller_present(
+        monkeypatch, version_json, tmp_path, capsys):
+    version_json(build=15)
+    gh = _GhSimule()
+
+    venv = tmp_path / "venv_build_rummikub"
+    python = venv / "bin" / "python3"
+    python.parent.mkdir(parents=True)
+    python.touch()
+
+    def _run(cmd, **kwargs):
+        if cmd[:1] == [str(python)]:
+            return _ResultatFaux(0)
+        return gh(cmd, **kwargs)
+
+    monkeypatch.setattr(M.subprocess, "run", _run)
+    monkeypatch.setattr(M.shutil, "which", lambda nom: "/usr/bin/gh")
+    monkeypatch.setattr(M.venv_build, "chemin_python", lambda: python)
+    monkeypatch.setattr(sys, "argv", ["publier_deb.py", "v15", "--a-blanc"])
+
+    assert M.main() == 0
+    assert any(appel[1:3] == ["release", "view"] for appel in gh.appels)

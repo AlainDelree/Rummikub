@@ -137,6 +137,25 @@ Relancée, cette même commande met à jour (nouvelle version installée
 par-dessus l'ancienne, données utilisateur hors de l'arborescence du
 paquet, jamais touchées).
 
+## Environnement Python dédié à la construction (issue #303)
+
+`scripts/construire_deb.py` et `scripts/publier_deb.py` ont besoin de
+PyInstaller, installé uniquement dans un environnement Python dédié
+(`~/venv_build_rummikub` par défaut, surchargeable avec la variable
+d'environnement `RUMMIKUB_VENV_BUILD` — voir `scripts/venv_build.py`), pas
+dans celui qui a lancé le script. Les deux scripts utilisent désormais
+automatiquement cet environnement, quel que soit le python qui les a
+lancés : `construire_deb.py` se relance lui-même avec son interpréteur si
+besoin ; `publier_deb.py` vérifie sa présence et celle de PyInstaller en
+tout premier (avant tout appel `gh`), y compris en mode `--a-blanc`, qui ne
+construit donc plus rien mais échoue désormais dès ce contrôle si
+l'environnement est absent — avec un message clair indiquant la commande à
+lancer pour le créer. Aucun des deux scripts ne crée cet environnement ni
+n'y installe quoi que ce soit automatiquement : l'absence est une erreur
+d'utilisation, pas un cas à corriger en silence. **La fonction shell
+`rummi_deb` n'a donc plus besoin d'appeler elle-même le python de cet
+environnement** : un appel avec n'importe quel python suffit désormais.
+
 ## Publication sur une Release GitHub (issue #292)
 
 `scripts/publier_deb.py vNN` (`vNN` = nom de la balise, ex. `v16`) publie le
