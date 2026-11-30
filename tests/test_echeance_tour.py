@@ -88,6 +88,24 @@ def _etat_joker_libre_evitable():
                ])
 
 
+class _RngFixe:
+    """RNG factice pour le tirage d'« oubli » (``niveaux.Bridage.taux_oubli``,
+    voir ``ia._rng_oubli``/``jouer_niveau_bride``) : ``random()`` renvoie
+    toujours ``valeur``, comme dans tests/test_niveaux.py et
+    tests/test_ia_anti_don_joker.py. Sans cette graine fixe, Intermédiaire
+    (taux_oubli=0.15) et Avancé (taux_oubli=0.04) tirent un ``random.Random()``
+    non seedé (``ia._rng_oubli``, aucune ``config.graine_ia`` ici) et
+    « oublient » le coup au hasard — source réelle, mesurée, des deux échecs
+    intermittents de #305 (``test_coup_inchange_avec_budget_confortable_
+    intermediaire`` à ~7,6 %, ``..._avance`` à ~1,9 % par exécution), sans
+    rapport avec la charge machine incriminée par le crochet pre-push."""
+    def __init__(self, valeur):
+        self.valeur = valeur
+
+    def random(self):
+        return self.valeur
+
+
 def _compter_appels_solveur(monkeypatch):
     """Monkeypatch ``ia._coup_exact``/``ia._coup_recherche`` (les deux seuls
     points d'entrée réels du solveur, voir ``jouer_niveau_expert``) pour
@@ -164,7 +182,11 @@ def test_coup_inchange_avec_budget_confortable_intermediaire():
         _t("rouge_7_a", 7, "rouge"), _t("rouge_8_a", 8, "rouge"),
         _t("rouge_9_a", 9, "rouge"), _t("bleu_2_a", 2, "bleu"),
     ])
-    coup = jouer_niveau_bride(etat, 1, "Intermédiaire", budget_temps=5.0)
+    # rng fixe (:class:`_RngFixe`) : Intermédiaire a taux_oubli=0.15, ce test
+    # vérifie le coup VU (#279), pas le tirage d'oubli (#213, déjà couvert
+    # par tests/test_niveaux.py).
+    coup = jouer_niveau_bride(etat, 1, "Intermédiaire", budget_temps=5.0,
+                              rng=_RngFixe(0.999))
     assert coup["action"] == "jouer"
     assert set(coup["ids_tuiles"]) == {"rouge_7_a", "rouge_8_a", "rouge_9_a"}
 
@@ -174,7 +196,11 @@ def test_coup_inchange_avec_budget_confortable_avance():
         _t("rouge_7_a", 7, "rouge"), _t("rouge_8_a", 8, "rouge"),
         _t("rouge_9_a", 9, "rouge"), _t("bleu_2_a", 2, "bleu"),
     ])
-    coup = jouer_niveau_bride(etat, 1, "Avancé", budget_temps=5.0)
+    # rng fixe (:class:`_RngFixe`) : Avancé a taux_oubli=0.04, ce test
+    # vérifie le coup VU (#279), pas le tirage d'oubli (#213, déjà couvert
+    # par tests/test_niveaux.py).
+    coup = jouer_niveau_bride(etat, 1, "Avancé", budget_temps=5.0,
+                              rng=_RngFixe(0.999))
     assert coup["action"] == "jouer"
     assert set(coup["ids_tuiles"]) == {"rouge_7_a", "rouge_8_a", "rouge_9_a"}
 
