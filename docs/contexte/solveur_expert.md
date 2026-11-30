@@ -210,7 +210,10 @@ incomplétude du solveur.
   cas réel de « grande main » authentiquement bloquée qui le justifierait.
 - **Tests** (`tests/test_ia.py`) : gros budget (10-12s) et budget de
   production (tolérance ×6) par cas couvert ; `tour61` testé seulement à
-  gros budget (serait flaky au budget de production).
+  gros budget — depuis #306, via `horloge_solveur_deterministe` (budget de
+  VOLUME de calcul, pas de temps réel) plutôt qu'un budget en secondes, pour
+  rester fiable même sous charge CPU transitoire (voir §8bis, test du
+  plafond « préférer simple »).
 
 ## 17. Vérifier qu'Expert ne décompose jamais le plateau inutilement (issue #215, suite de #199)
 
