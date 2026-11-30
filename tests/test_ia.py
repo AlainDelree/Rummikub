@@ -1297,12 +1297,15 @@ def test_preferer_simple_atteint_le_meme_plafond_sur_le_cas_le_plus_dur(
     par la calibration ``facteur_machine`` faite une seule fois en début de
     session) coupait l'un des deux appels plus tôt que l'autre, la
     comparaison pouvait s'inverser sans que le solveur soit en cause.
-    Mesuré : 2 échecs sur 30 essais (6,7 %) dès qu'un processus concurrent
-    démarre en cours de test, 0 sur 26 essais à vide stricts, et 0 sur 15
-    essais sous charge CPU SOUTENUE dès le début (``facteur_machine`` la
-    compense alors correctement) — la charge transitoire ASYMÉTRIQUE entre
-    les deux appels est la seule cause reproduite, pas un aléa du solveur
-    (rapport de clôture #306 pour le détail).
+    Mesuré : 2 échecs sur 30 essais (6,7 %) sur une machine par ailleurs
+    IDLE, SANS aucune charge injectée délibérément (l'échec vient donc
+    d'une activité tierce RÉELLE sur la machine, trop brève pour être vue
+    par la calibration ``facteur_machine`` faite une seule fois en début de
+    session) ; 0 échec sur 15 essais supplémentaires SOUS CHARGE CPU
+    SOUTENUE dès le début (``facteur_machine`` la compense alors
+    correctement) — confirme que c'est bien l'ASYMÉTRIE d'une charge
+    TRANSITOIRE entre les deux appels qui pose problème, pas la charge
+    soutenue ni un aléa du solveur (rapport de clôture #306 pour le détail).
 
     Correction à la racine : ``horloge_solveur_deterministe`` (déjà utilisée
     par ``test_solveur_exact_maison.py`` et les tests de dépassement de
@@ -1441,7 +1444,7 @@ def test_solveur_cas_reference_200_atteint_attendu_avec_budget_de_production(
 
 @pytest.mark.lent
 def test_solveur_cascade_joker_61_trouve_attendu_avec_gros_budget(
-        facteur_machine):
+        horloge_solveur_deterministe):
     """``cas_expert_ia_261026172338_tour61.json`` : cascade de jokers à
     travers 13 combinaisons du plateau, déjà documentée #194 comme
     structurellement difficile (voir
@@ -1450,19 +1453,26 @@ def test_solveur_cascade_joker_61_trouve_attendu_avec_gros_budget(
     cas). Avec l'optimisation #200 de ``_candidats_suite``, ce cas est
     désormais atteint en ~5 s (contre ~10 s avant) — toujours nettement
     au-dessus du budget de production (1,5 s), voir le commentaire au-dessus
-    de ``_charger_cas`` pour la discussion. Budget de 12 s ici (comme pour
-    le test cité ci-dessus) : volontairement PAS de test au budget de
-    production pour ce cas, qui serait soit flaky (juste en dessous du
-    nécessaire) soit trompeur (avec une tolérance ×6 ou plus, qui masquerait
-    le fait que ce cas reste loin du budget réel).
+    de ``_charger_cas`` pour la discussion. Volontairement PAS de test au
+    budget de production pour ce cas, qui serait soit flaky (juste en
+    dessous du nécessaire) soit trompeur (avec une tolérance ×6 ou plus, qui
+    masquerait le fait que ce cas reste loin du budget réel).
 
-    Budget mis à l'échelle de la vitesse machine (``facteur_machine`` #206,
-    voir ``tests/conftest.py``) : le budget de 12 s était jusqu'ici codé en
-    dur et dépassé à tort quand la machine était chargée (le coup prend ~5 s
-    au calme, mais la suite complète charge le CPU) — issue #210. Le RÉSULTAT
-    exigé (coup trouvé, ``attendu`` tuiles, plateau conservé) est inchangé."""
+    Issue #306 : avec un budget en secondes RÉELLES (même mis à l'échelle
+    par ``facteur_machine``, #206), ce test a été mesuré flaky pour la même
+    raison que ``test_preferer_simple_atteint_le_meme_plafond_sur_le_cas_le_
+    plus_dur`` ci-dessus (même cas le plus dur du corpus, même mécanisme —
+    un seul appel chronométré ici plutôt que deux, mais exposé au même bruit
+    de charge transitoire) : 1 échec observé (3 tuiles au lieu de 4) sur un
+    passage de la suite complète, et à vide, les durées mesurées (7 à 12,5 s
+    sur 20 essais) frôlent déjà le budget de 12,465 s sans marge — voir le
+    rapport de clôture #306 pour le détail. Même correction qu'au-dessus :
+    ``horloge_solveur_deterministe`` transforme le budget en budget de
+    VOLUME de calcul, indépendant de la vitesse ou de la charge de la
+    machine. Budget de 200 (ticks), confirmé largement suffisant pour
+    atteindre ``attendu`` (mesure directe, #306)."""
     etat, idx, attendu = _charger_cas("cas_expert_ia_261026172338_tour61.json")
-    coup = resoudre_coup(etat, idx, budget_temps=12.0 * facteur_machine)
+    coup = resoudre_coup(etat, idx, budget_temps=200.0)
     assert coup is not None
     assert coup["action"] == "jouer"
     assert len(coup["ids_tuiles"]) >= attendu
