@@ -1281,14 +1281,41 @@ def test_preferer_simple_ne_pose_jamais_moins_de_tuiles_au_budget_de_production(
 
 @pytest.mark.lent
 def test_preferer_simple_atteint_le_meme_plafond_sur_le_cas_le_plus_dur(
-        facteur_machine):
+        horloge_solveur_deterministe):
     """``cas_expert_ia_261026172338_tour61.json`` (cascade de jokers à
     travers tout le plateau, déjà documenté #194 comme à la limite du
-    budget de production) : à budget LARGE (12s, mis à l'échelle de la
-    vitesse machine #206 ; assez pour que les deux réglages convergent de
-    façon stable vers leur plafond respectif — contrairement au budget de
-    production, voir le test ci-dessus), le nouveau critère doit atteindre
-    le même plafond que l'ancien comportement, pas moins."""
+    budget de production) : à budget LARGE, assez pour que les deux
+    réglages convergent de façon stable vers leur plafond respectif
+    (contrairement au budget de production, voir le test ci-dessus), le
+    nouveau critère doit atteindre le même plafond que l'ancien
+    comportement, pas moins.
+
+    Issue #306 : avec un budget exprimé en secondes RÉELLES (même mis à
+    l'échelle par ``facteur_machine``, #206), ce test comparait deux appels
+    chronométrés l'un après l'autre — si une charge CPU transitoire (un
+    autre processus qui démarre ou s'arrête PENDANT le test, non capturée
+    par la calibration ``facteur_machine`` faite une seule fois en début de
+    session) coupait l'un des deux appels plus tôt que l'autre, la
+    comparaison pouvait s'inverser sans que le solveur soit en cause.
+    Mesuré : 2 échecs sur 30 essais (6,7 %) dès qu'un processus concurrent
+    démarre en cours de test, 0 sur 26 essais à vide stricts, et 0 sur 15
+    essais sous charge CPU SOUTENUE dès le début (``facteur_machine`` la
+    compense alors correctement) — la charge transitoire ASYMÉTRIQUE entre
+    les deux appels est la seule cause reproduite, pas un aléa du solveur
+    (rapport de clôture #306 pour le détail).
+
+    Correction à la racine : ``horloge_solveur_deterministe`` (déjà utilisée
+    par ``test_solveur_exact_maison.py`` et les tests de dépassement de
+    budget, voir ``tests/conftest.py``) substitue l'horloge de
+    ``moteur.solveur`` par une horloge FACTICE qui n'avance que d'un pas
+    fixe à chaque lecture — le budget devient alors un budget de VOLUME de
+    calcul (nombre d'appels à la recherche), identique quelle que soit la
+    vitesse ou la charge de la machine, réel ou simulé. Le budget choisi
+    ci-dessous (200, avec le pas par défaut de l'horloge factice) est très
+    au-delà de ce qu'il faut pour que les deux réglages atteignent leur
+    plafond réel (mesuré stable sur plusieurs dizaines d'essais, à vide et
+    sous charge CPU réelle soutenue — seul le temps RÉEL d'exécution du
+    test varie avec la charge, jamais le résultat)."""
     with open(_DONNEES / "cas_expert_ia_261026172338_tour61.json",
               encoding="utf-8") as f:
         data = json.load(f)
@@ -1296,7 +1323,7 @@ def test_preferer_simple_atteint_le_meme_plafond_sur_le_cas_le_plus_dur(
 
     def _nb_tuiles(preferer_simple):
         try:
-            coup = resoudre_coup(etat, idx, budget_temps=12.0 * facteur_machine,
+            coup = resoudre_coup(etat, idx, budget_temps=200.0,
                                  preferer_simple=preferer_simple)
         except BudgetDepasse:
             return 0
